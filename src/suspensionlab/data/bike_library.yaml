@@ -388,3 +388,78 @@
   progression_pct: 22
   progression_source: estimate
   source: https://www.santacruzbicycles.com/pages/product-support/5010-5-my25
+
+# --- Added Dec 2026, read off each manufacturer's page ---------------------
+# Giant and Canyon publish BB drop rather than BB height. Those entries convert
+# it using a ~372 mm 29" wheel radius. BB height only drives the side-view
+# drawing; the physics never reads it.
+
+- slug: giant-reign-advanced-l-mid
+  name: Giant Reign Advanced (L, mid)
+  brand: Giant
+  years: [2023, 2023]        # page is the 2023 model; later years unchecked
+  size: L
+  wheelbase_mm: 1270
+  chainstay_mm: 443
+  bb_height_mm: 342          # converted: 372 radius - 30 mm published BB drop
+  head_angle_deg: 63.9       # mid of the 63.5 / 63.9 / 64.2 flip chip
+  front_travel_mm: 170
+  rear_travel_mm: 160
+  shock_stroke_mm: 62.5      # 205x62.5 trunnion
+  bike_mass_kg: 14.7         # claimed for size M
+  suspension_type: Maestro (dual short link)
+  progression_pct: 22        # short dual-link, see docs/bike-library.md
+  progression_source: estimate
+  source: https://www.giant-bicycles.com/us/newreign-geometry
+
+- slug: canyon-strive-cfr-l
+  name: Canyon Strive CFR (L, Shred mode)
+  brand: Canyon
+  years: [2023, 2023]        # year not printed; the page dates it to 2023
+  size: L
+  wheelbase_mm: 1291
+  chainstay_mm: 435
+  bb_height_mm: 336          # converted: 372 radius - 36 mm published BB offset
+  head_angle_deg: 63.0       # Shred mode, full 160 mm travel
+  front_travel_mm: 170
+  rear_travel_mm: 160
+  shock_stroke_mm: 65        # 230x65
+  suspension_type: not stated
+  progression_pct: 20
+  progression_source: default
+  source: https://www.canyon.com/en-de/productpdf/geometry/?pid=3416
+
+- slug: canyon-spectral-cf-l-29
+  name: Canyon Spectral CF (L, 29")
+  brand: Canyon
+  years: [2024, 2024]        # year not printed; page assets say MY24
+  size: L
+  wheelbase_mm: 1280         # 29" option (mullet is 1272)
+  chainstay_mm: 437          # 29" option (mullet is 429)
+  bb_height_mm: 336          # converted: 372 radius - 36 mm published BB offset
+  head_angle_deg: 64.0
+  front_travel_mm: 150
+  rear_travel_mm: 140
+  shock_stroke_mm: 55        # 210x55
+  bike_mass_kg: 16.0         # claimed 35.26 lb for size M
+  suspension_type: not stated
+  progression_pct: 20
+  progression_source: default
+  source: https://www.canyon.com/en-us/productpdf/geometry/?pid=4380
+
+- slug: norco-range-l-2023
+  name: Norco Range (L, 2023)
+  brand: Norco
+  years: [2023, 2023]
+  size: L
+  wheelbase_mm: 1285
+  chainstay_mm: 442.5        # size-specific; the chart merges S/M at 440
+  bb_height_mm: 355
+  head_angle_deg: 63.25
+  front_travel_mm: 170
+  rear_travel_mm: 170
+  shock_stroke_mm: 62.5      # 205x62.5 trunnion
+  suspension_type: high pivot idler
+  progression_pct: 26        # high pivot, see docs/bike-library.md
+  progression_source: estimate
+  source: https://www.norco.com/bikes/mountain/enduro/range/2023-range-c2/

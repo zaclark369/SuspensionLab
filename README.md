@@ -63,7 +63,7 @@ suspensionlab garage-add examples/*.yaml
 suspensionlab serve                 # http://127.0.0.1:8000
 ```
 
-In the Garage, "Start from a known bike" fills in the frame for 21 common
+In the Garage, "Start from a known bike" fills in the frame for 25 common
 bikes from their manufacturers' published geometry, so you only enter your
 fork, shock and weight.
 
