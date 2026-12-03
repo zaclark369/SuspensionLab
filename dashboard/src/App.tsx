@@ -14,6 +14,7 @@ import { DamperFields } from "./components/DamperFields";
 import { SpringFields } from "./components/SpringFields";
 import { Trackside } from "./components/Trackside";
 import { ScalesCard } from "./components/ScalesCard";
+import { ShareSetup } from "./components/ShareSetup";
 import { GettingStarted } from "./components/GettingStarted";
 import {
   displayToKg, displayToPsi, fmtMass, fmtPressure, loadUnits, saveUnits,
@@ -314,6 +315,7 @@ export default function App() {
               saving={saveBikeMut.isPending} />
             <SaveRunCard onSave={onSaveRun} saving={saveMut.isPending}
               savedId={saveMut.data?.id ?? null} />
+            <ShareSetup req={req} rec={data} units={units} />
           </div>
         </div>
       )}
