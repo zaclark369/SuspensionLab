@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { analyzeVideo, getJob } from "../api";
+import { analyzeVideo, getJob, type RiderIn } from "../api";
 import { BiasChart, BiasTrack } from "./charts";
 import { SaveToRider } from "./SaveToRider";
 
@@ -8,9 +8,9 @@ import { SaveToRider } from "./SaveToRider";
 // background, poll for progress, show the bias trace.
 
 export function RunAnalysis({
-  neutralBias, onUseBias,
+  rider, onUseBias,
 }: {
-  neutralBias: number; onUseBias: (mean: number, std: number) => void;
+  rider: RiderIn; onUseBias: (mean: number, std: number) => void;
 }) {
   const [run, setRun] = useState<File | null>(null);
   const [calibration, setCalibration] = useState<File | null>(null);
@@ -46,7 +46,12 @@ export function RunAnalysis({
     form.append("run", run);
     form.append("calibration", calibration);
     if (gpx) form.append("gpx", gpx);
-    form.append("neutral_bias", String(neutralBias));
+    form.append("neutral_bias", String(rider.neutral_bias));
+    // Weighed extremes replace the camera's assumed 0.55 / 0.25 range.
+    if (rider.forward_bias != null && rider.back_bias != null) {
+      form.append("forward_bias", String(rider.forward_bias));
+      form.append("back_bias", String(rider.back_bias));
+    }
     form.append("sample_fps", "10");
     setUploading(true);
     try {

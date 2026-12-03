@@ -17,6 +17,9 @@ from uuid import uuid4
 
 from .jobs import _connect
 
+# Columns added after the table first shipped; init_db adds any missing ones.
+ADDED_COLUMNS = {"forward_bias": "REAL", "back_bias": "REAL"}
+
 
 def init_db(db_path: str | None = None) -> None:
     with _connect(db_path) as c:
@@ -32,6 +35,10 @@ def init_db(db_path: str | None = None) -> None:
                 bias_mean REAL,
                 bias_std REAL,
                 bias_source TEXT)""")
+        have = {row[1] for row in c.execute("PRAGMA table_info(riders)")}
+        for name, sql_type in ADDED_COLUMNS.items():
+            if name not in have:
+                c.execute(f"ALTER TABLE riders ADD COLUMN {name} {sql_type}")
 
 
 def save_rider(payload: dict, db_path: str | None = None) -> str:
@@ -40,13 +47,14 @@ def save_rider(payload: dict, db_path: str | None = None) -> str:
         c.execute(
             """INSERT INTO riders (id, created_at, name, mass_kg, height_mm,
                    cog_height_mm, neutral_bias, bias_mean, bias_std,
-                   bias_source)
-               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                   bias_source, forward_bias, back_bias)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
             (rider_id, time.time(), payload.get("name", "rider"),
              payload.get("mass_kg"), payload.get("height_mm"),
              payload.get("cog_height_mm"), payload.get("neutral_bias"),
              payload.get("bias_mean"), payload.get("bias_std"),
-             payload.get("bias_source")))
+             payload.get("bias_source"), payload.get("forward_bias"),
+             payload.get("back_bias")))
     return rider_id
 
 
@@ -78,7 +86,8 @@ def set_bias_profile(rider_id: str, mean: float, std: float,
 # Fields a caller may change after creation. `neutral_bias` is the STATIC
 # baseline — that's what two scales measure, as opposed to the dynamic
 # mean/spread a run gives.
-EDITABLE = ("name", "mass_kg", "height_mm", "cog_height_mm", "neutral_bias")
+EDITABLE = ("name", "mass_kg", "height_mm", "cog_height_mm", "neutral_bias",
+            "forward_bias", "back_bias")
 
 
 def update_rider(rider_id: str, fields: dict,
@@ -114,6 +123,8 @@ def apply_to_config(rider: dict, config: dict) -> dict:
         "height_mm": rider["height_mm"],
         "cog_height_mm": rider["cog_height_mm"],
         "neutral_bias": rider["neutral_bias"],
+        "forward_bias": rider.get("forward_bias"),
+        "back_bias": rider.get("back_bias"),
     }
     if rider.get("bias_mean") is not None:
         out["measured_bias_mean"] = rider["bias_mean"]

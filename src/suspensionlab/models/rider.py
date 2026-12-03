@@ -13,3 +13,7 @@ class Rider:
     # Fore-aft CoG position as fraction of wheelbase from the REAR axle,
     # in neutral attack position on level ground. 0.5 = centred.
     neutral_bias: float = 0.42     # most riders sit slightly rearward
+    # The furthest forward and back this rider gets, weighed on two scales.
+    # They calibrate the camera; without them it assumes 0.55 / 0.25.
+    forward_bias: float | None = None
+    back_bias: float | None = None

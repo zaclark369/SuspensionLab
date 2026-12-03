@@ -167,7 +167,7 @@ export default function App() {
       </header>
 
       {view === "analysis" ? (
-        <RunAnalysis neutralBias={req.rider.neutral_bias} onUseBias={useMeasuredBias} />
+        <RunAnalysis rider={req.rider} onUseBias={useMeasuredBias} />
       ) : view === "runlog" ? (
         <RunLog />
       ) : view === "garage" ? (
@@ -298,10 +298,11 @@ export default function App() {
           <div className="space-y-3">
             <OutputCard rec={data} loading={stale} units={units}
               error={error ? String((error as Error).message) : undefined} />
-            <ScalesCard bike={req.bike} currentBias={req.rider.neutral_bias}
-              units={units}
-              onMeasured={(bias, riderMassKg) => set({
-                rider: { ...req.rider, neutral_bias: bias, mass_kg: riderMassKg },
+            <ScalesCard bike={req.bike} rider={req.rider} units={units}
+              onMeasured={(position, bias, riderMassKg) => set({
+                rider: position === "attack"
+                  ? { ...req.rider, neutral_bias: bias, mass_kg: riderMassKg }
+                  : { ...req.rider, [`${position}_bias`]: bias },
               })} />
             <CalibrateCard req={req} units={units} onApply={(patch) => setReq((r) => ({
               ...r,

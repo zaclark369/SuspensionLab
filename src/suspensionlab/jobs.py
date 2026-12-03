@@ -65,6 +65,7 @@ def _update(job_id: str, db_path: str | None = None, **fields) -> None:
 
 
 def run_job(job_id: str, paths: dict, *, neutral_bias: float = 0.42,
+            forward_bias: float | None = None, back_bias: float | None = None,
             sample_fps: float = 10.0, db_path: str | None = None) -> None:
     """BackgroundTask target: run the analyzer, persisting progress + result.
     Any failure is recorded on the job rather than raised (nothing awaits it)."""
@@ -74,6 +75,7 @@ def run_job(job_id: str, paths: dict, *, neutral_bias: float = 0.42,
     try:
         _update(job_id, db_path, status="running")
         result = analyze_run(paths, neutral_bias=neutral_bias,
+                             forward_bias=forward_bias, back_bias=back_bias,
                              sample_fps=sample_fps, on_progress=on_progress)
         _update(job_id, db_path, status="done", result_json=json.dumps(result))
     except Exception as e:  # noqa: BLE001 — surface any failure to the client
@@ -81,7 +83,8 @@ def run_job(job_id: str, paths: dict, *, neutral_bias: float = 0.42,
 
 
 def analyze_run(paths: dict, *, neutral_bias: float, sample_fps: float,
-                on_progress) -> dict:
+                on_progress, forward_bias: float | None = None,
+                back_bias: float | None = None) -> dict:
     """Real pipeline: pose -> bias -> optional GPX sections. Lazy-imports the
     vision stack so importing this module never requires MediaPipe. Reuses the
     existing vision/telemetry code — this is just orchestration."""
@@ -91,7 +94,7 @@ def analyze_run(paths: dict, *, neutral_bias: float, sample_fps: float,
     from .vision.pose import extract_pose
 
     cal = extract_pose(paths["calibration"], sample_fps)
-    scale, offset = calibrate(cal, neutral_bias)
+    scale, offset = calibrate(cal, neutral_bias, forward_bias, back_bias)
     run = extract_pose(paths["run"], sample_fps)
     n = len(run.timestamps_s)
     on_progress(n, n)  # coarse for now; per-frame progress is a later refinement

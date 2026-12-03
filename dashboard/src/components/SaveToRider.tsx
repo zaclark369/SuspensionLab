@@ -2,6 +2,11 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listRiders, setRiderBias, updateRider } from "../api";
 
+const LABEL = {
+  static: "baseline", forward: "full forward", back: "full back",
+  dynamic: "measured",
+} as const;
+
 /**
  * Push a measurement onto a saved rider profile.
  *
@@ -11,10 +16,12 @@ import { listRiders, setRiderBias, updateRider } from "../api";
  *
  * `kind` picks which field is written:
  *   "static"  — two scales -> rider.neutral_bias (the baseline)
+ *   "forward" / "back" — two scales at an extreme -> rider.forward_bias /
+ *               back_bias, which calibrate the camera
  *   "dynamic" — a run's mean/σ -> rider.bias_mean / bias_std
  */
 export function SaveToRider({ kind, bias, std, massKg }: {
-  kind: "static" | "dynamic";
+  kind: "static" | "forward" | "back" | "dynamic";
   bias: number;
   std?: number;
   massKg?: number;
@@ -46,6 +53,10 @@ export function SaveToRider({ kind, bias, std, massKg }: {
           neutral_bias: bias,
           ...(massKg != null ? { mass_kg: massKg } : {}),
         });
+      } else if (kind === "forward") {
+        await updateRider(id, { forward_bias: bias });
+      } else if (kind === "back") {
+        await updateRider(id, { back_bias: bias });
       } else {
         await setRiderBias(id, bias, std ?? 0);
       }
@@ -62,7 +73,7 @@ export function SaveToRider({ kind, bias, std, massKg }: {
       <select value="" onChange={(e) => e.target.value && save(e.target.value)}
         className="w-full rounded border border-neutral-700 bg-neutral-800 px-2 py-1.5 text-xs">
         <option value="">
-          Save to a rider profile{kind === "static" ? " (baseline)" : " (measured)"}…
+          Save to a rider profile ({LABEL[kind]})…
         </option>
         {riders.map((r) => (
           <option key={r.id} value={r.id}>{r.name}</option>

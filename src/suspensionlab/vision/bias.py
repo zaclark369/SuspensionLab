@@ -67,17 +67,30 @@ def _raw_signal(track: PoseTrack) -> np.ndarray:
     return np.where(norm > 0, smoothed / np.clip(norm, 1e-9, None), np.nan)
 
 
+# Used only when the rider hasn't weighed their extremes on two scales.
+ASSUMED_FORWARD_BIAS = 0.55
+ASSUMED_BACK_BIAS = 0.25
+
+
 def calibrate(track: PoseTrack, neutral_bias: float,
-              full_forward_bias: float = 0.55,
-              full_back_bias: float = 0.25) -> tuple:
+              forward_bias: float | None = None,
+              back_bias: float | None = None) -> tuple:
     """From a calibration clip (full-forward and full-back holds), return
-    (scale, offset) mapping the raw signal to bias fraction."""
+    (scale, offset) mapping the raw signal to bias fraction.
+
+    With both extremes measured on scales, the clip's full-forward and
+    full-back holds map straight onto them. Without, the extremes are assumed
+    and the clip's median is pinned to the rider's neutral bias.
+    """
     raw = _raw_signal(track)
     hi = np.nanpercentile(raw, 95)   # full forward
     lo = np.nanpercentile(raw, 5)    # full back
-    scale = (full_forward_bias - full_back_bias) / max(hi - lo, 1e-9)
-    offset = neutral_bias - scale * np.nanmedian(raw)
-    return scale, offset
+    span = max(hi - lo, 1e-9)
+    if forward_bias is not None and back_bias is not None:
+        scale = (forward_bias - back_bias) / span
+        return scale, back_bias - scale * lo
+    scale = (ASSUMED_FORWARD_BIAS - ASSUMED_BACK_BIAS) / span
+    return scale, neutral_bias - scale * np.nanmedian(raw)
 
 
 def bias_from_track(track: PoseTrack, scale: float, offset: float) -> BiasSeries:

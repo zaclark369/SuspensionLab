@@ -62,3 +62,13 @@ def test_nan_frames_are_tolerated():
     scale, offset = calibrate(track, 0.42)
     bias = bias_from_track(track, scale, offset)
     assert np.isfinite(bias.mean)                        # nanmean ignores gaps
+
+
+def test_measured_extremes_map_exactly():
+    """With forward and back weighed on scales, the clip's full-forward and
+    full-back holds land on those numbers, not on the assumed 0.55 / 0.25."""
+    track = _synthetic_track()
+    scale, offset = calibrate(track, 0.42, forward_bias=0.61, back_bias=0.31)
+    bias = bias_from_track(track, scale, offset)
+    assert abs(bias.percentile(95) - 0.61) < 1e-9
+    assert abs(bias.percentile(5) - 0.31) < 1e-9

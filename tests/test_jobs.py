@@ -9,7 +9,7 @@ import pytest
 from suspensionlab import jobs
 
 
-def _fake_ok(paths, *, neutral_bias, sample_fps, on_progress):
+def _fake_ok(paths, *, neutral_bias, sample_fps, on_progress, **_):
     on_progress(5, 10)
     on_progress(10, 10)
     return {"bias_mean": 0.44, "bias_std": 0.03, "bias": [[0.0, 0.44]]}
@@ -134,3 +134,36 @@ def test_analyze_video_endpoint(tmp_path, monkeypatch):
     assert poll.json()["result"]["bias_mean"] == 0.44
 
     assert client.get("/api/jobs/nope").status_code == 404
+
+
+def test_measured_extremes_reach_the_analyzer(tmp_path, monkeypatch):
+    """Weighed forward/back bias sent with the upload must reach calibration,
+    or the camera silently keeps the assumed 0.55 / 0.25."""
+    pytest.importorskip("httpx")
+    pytest.importorskip("multipart")
+    from fastapi.testclient import TestClient
+
+    db = str(tmp_path / "jobs.sqlite")
+    monkeypatch.setattr(jobs, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(jobs, "DB_PATH", db)
+    seen = {}
+
+    def capture(paths, **kw):
+        seen.update(kw)
+        return _fake_ok(paths, **kw)
+
+    monkeypatch.setattr(jobs, "analyze_run", capture)
+    jobs.init_db(db)
+
+    from suspensionlab.api import app
+    client = TestClient(app)
+    files = {"run": ("run.mp4", b"x", "video/mp4"),
+             "calibration": ("cal.mp4", b"x", "video/mp4")}
+    client.post("/api/analyze-video", files=files,
+                data={"forward_bias": "0.61", "back_bias": "0.31"})
+    assert seen["forward_bias"] == 0.61 and seen["back_bias"] == 0.31
+
+    # Out-of-range values are rejected at the boundary.
+    bad = client.post("/api/analyze-video", files=files,
+                      data={"forward_bias": "61"})
+    assert bad.status_code == 422

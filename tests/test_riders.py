@@ -150,3 +150,23 @@ def test_patch_endpoint_and_transfer_uses_the_new_baseline(tmp_path, monkeypatch
             > before["recommendation"]["setup"]["front_load_n"])
 
     assert client.patch("/api/riders/nope", json={"mass_kg": 80}).status_code == 404
+
+
+def test_old_riders_table_gains_extreme_columns(tmp_path):
+    """A riders table from before forward/back bias existed is upgraded in
+    place, and its existing rows survive."""
+    import sqlite3
+    db = str(tmp_path / "jobs.sqlite")
+    with sqlite3.connect(db) as c:
+        c.execute("""CREATE TABLE riders (id TEXT PRIMARY KEY,
+            created_at REAL NOT NULL, name TEXT NOT NULL, mass_kg REAL,
+            height_mm REAL, cog_height_mm REAL, neutral_bias REAL,
+            bias_mean REAL, bias_std REAL, bias_source TEXT)""")
+        c.execute("INSERT INTO riders (id, created_at, name, mass_kg, "
+                  "neutral_bias) VALUES ('old', 0, 'Caz', 92.4, 0.386)")
+    riders.init_db(db)
+    riders.init_db(db)                     # idempotent
+    riders.update_rider("old", {"forward_bias": 0.6, "back_bias": 0.3}, db)
+    r = riders.get_rider("old", db)
+    assert (r["name"], r["neutral_bias"]) == ("Caz", 0.386)
+    assert (r["forward_bias"], r["back_bias"]) == (0.6, 0.3)

@@ -43,6 +43,9 @@ export interface RiderIn {
   height_mm: number;
   cog_height_mm: number;
   neutral_bias: number;
+  /** Furthest forward / back, weighed on scales. Calibrate the camera. */
+  forward_bias?: number | null;
+  back_bias?: number | null;
 }
 
 export interface AirIn {
@@ -355,6 +358,8 @@ export interface RiderProfile {
   height_mm: number;
   cog_height_mm: number;
   neutral_bias: number;
+  forward_bias: number | null;
+  back_bias: number | null;
   bias_mean: number | null;
   bias_std: number | null;
   bias_source: string | null;
@@ -391,7 +396,8 @@ export async function setRiderBias(
 /** Patch rider stats — including neutral_bias, the static baseline. */
 export async function updateRider(
   id: string, patch: Partial<Pick<RiderProfile,
-    "name" | "mass_kg" | "height_mm" | "cog_height_mm" | "neutral_bias">>,
+    "name" | "mass_kg" | "height_mm" | "cog_height_mm" | "neutral_bias"
+    | "forward_bias" | "back_bias">>,
 ): Promise<RiderProfile> {
   const res = await fetch(`/api/riders/${id}`, {
     method: "PATCH",

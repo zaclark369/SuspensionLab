@@ -15,8 +15,8 @@ export function GettingStarted() {
         <Steps items={[
           "Put one scale under the front wheel, one under the rear. Level ground, both scales the same height (shim with a board if needed — a height difference tilts the bike and skews the reading).",
           "Get on, pedals level, hands on the bars. Hold still and have someone read both scales.",
-          "Do it three times: attack stance, relaxed neutral, and as far back as you'd ever get on a steep one.",
-          "Enter the attack numbers in Setup Lab → 'Measure bias with scales' and press Measure. Keep the other two — they're the endpoints of your range.",
+          "Do it three times: attack stance, as far forward as you'd ever get, and as far back as you'd ever get on a steep one.",
+          "In Setup Lab → 'Measure bias with scales', pick the position, enter the two numbers and press Measure. Attack sets your springs; the two extremes calibrate the camera.",
         ]} />
         <Note>
           Position changes this more than anything else. Standing neutral and
@@ -35,7 +35,7 @@ export function GettingStarted() {
           "Mount the camera as below: stem or bar clamp, centred, tilted up about 15°.",
           "Put the bike on a stand (or have someone hold it).",
           "Record ~20 seconds: hold neutral, then as far forward as you'd ever get, then as far back, and repeat that a couple of times.",
-          "Hold each extreme for a second — don't rush the sweep. These are the same three positions you weighed on the scales.",
+          "Hold each extreme for a second — don't rush the sweep. The forward and back holds should match the extremes you weighed on the scales.",
         ]} />
         <CameraMount />
         <Note>
@@ -73,7 +73,7 @@ ffmpeg -i input.mp4 -c:v libx264 -crf 20 -an trimmed.mp4</pre>
 
       <Section title="5. What each measurement is for">
         <Table rows={[
-          ["Two scales", "Static bias — replaces the assumed neutral position. Feeds the F/R load split, so it moves both spring recommendations."],
+          ["Two scales", "Attack stance gives your static bias, which sets the F/R load split and so both spring recommendations. Your weighed forward and back extremes replace the camera's assumed range."],
           ["Calibration + run video", "Dynamic bias — the mean and spread of how you move. Mean refines the load split; the spread (σ) drives rebound and low-speed compression."],
           ["A pressure you know works", "Calibrates the spring's piston area so the model's numbers match your bike (Setup Lab → Calibrate)."],
           ["Damper click counts", "Counted fully closed → fully open on your own damper and entered in Setup Lab, so suggestions render as real clicks. They vary by model year, so there's no table to pick from."],

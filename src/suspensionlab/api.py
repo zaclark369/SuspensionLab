@@ -121,6 +121,9 @@ class RiderIn(BaseModel):
     height_mm: Annotated[float, Field(gt=1000, lt=2300)] = 1780
     cog_height_mm: Annotated[float, Field(gt=300, lt=2000)] = 1000
     neutral_bias: Bias = 0.42
+    # Weighed extremes; they calibrate the camera.
+    forward_bias: Bias | None = None
+    back_bias: Bias | None = None
 
 
 class AirIn(BaseModel):
@@ -335,7 +338,9 @@ def _save_upload(up: UploadFile, dest: str, limit_bytes: int) -> None:
 async def api_analyze_video(background: BackgroundTasks,
                             run: UploadFile, calibration: UploadFile,
                             gpx: UploadFile | None = None,
-                            neutral_bias: float = Form(0.42),
+                            neutral_bias: float = Form(0.42, gt=0, lt=1),
+                            forward_bias: float | None = Form(None, gt=0, lt=1),
+                            back_bias: float | None = Form(None, gt=0, lt=1),
                             sample_fps: float = Form(10.0)):
     """Save the uploads, create a job, and process it in the background.
     Poll GET /api/jobs/{id} for progress + result."""
@@ -358,7 +363,8 @@ async def api_analyze_video(background: BackgroundTasks,
         paths[key] = dest
 
     background.add_task(jobs.run_job, job_id, paths,
-                        neutral_bias=neutral_bias, sample_fps=sample_fps)
+                        neutral_bias=neutral_bias, forward_bias=forward_bias,
+                        back_bias=back_bias, sample_fps=sample_fps)
     return {"job_id": job_id, "status": "queued"}
 
 
@@ -557,6 +563,8 @@ class RiderSave(BaseModel):
     height_mm: Annotated[float, Field(gt=1000, lt=2300)] = 1780
     cog_height_mm: Annotated[float, Field(gt=300, lt=2000)] = 1000
     neutral_bias: Bias = 0.42
+    forward_bias: Bias | None = None
+    back_bias: Bias | None = None
     bias_mean: Bias | None = None
     bias_std: NonNeg | None = None
     bias_source: str | None = None
@@ -592,6 +600,8 @@ class RiderPatch(BaseModel):
     height_mm: Annotated[float, Field(gt=1000, lt=2300)] | None = None
     cog_height_mm: Annotated[float, Field(gt=300, lt=2000)] | None = None
     neutral_bias: Bias | None = None
+    forward_bias: Bias | None = None
+    back_bias: Bias | None = None
 
 
 @app.patch("/api/riders/{rider_id}")

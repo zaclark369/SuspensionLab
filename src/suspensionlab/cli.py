@@ -266,7 +266,8 @@ def main():
         from .vision.bias import bias_from_track, calibrate
         from .vision.pose import extract_pose
         cal_track = extract_pose(args.calibration, args.sample_fps)
-        scale, offset = calibrate(cal_track, rider.neutral_bias)
+        scale, offset = calibrate(cal_track, rider.neutral_bias,
+                                  rider.forward_bias, rider.back_bias)
         run_track = extract_pose(args.video, args.sample_fps)
         bias = bias_from_track(run_track, scale, offset)
         print(f"Bias: mean={bias.mean:.3f} std={bias.std:.3f} "

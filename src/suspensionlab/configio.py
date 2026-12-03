@@ -53,6 +53,8 @@ def config_to_request(path: str, *, name: str | None = None) -> dict:
             "height_mm": rider.height_mm,
             "cog_height_mm": rider.cog_height_mm,
             "neutral_bias": rider.neutral_bias,
+            "forward_bias": rider.forward_bias,
+            "back_bias": rider.back_bias,
         },
         "fork_spring": _spring_dict(fork),
         "shock_spring": _spring_dict(shock),
