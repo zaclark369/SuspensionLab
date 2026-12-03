@@ -50,6 +50,8 @@ export const defaultSetup: SetupRequest = {
   gradient_pct: 12,
   front_sag_pct: 18,
   rear_sag_pct: 30,
+  // Most riders aim for a range, not a point: 25-35% rear by default.
+  sag_window_pct: 5,
   // Counted on Caz's own units. No HSR adjuster on either, so those are null
   // and the engine blends high/low-speed rebound into the one that exists.
   fork_damper: {

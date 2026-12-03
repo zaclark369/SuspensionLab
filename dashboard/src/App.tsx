@@ -67,7 +67,8 @@ export default function App() {
   // Loading a bike (or a transferred rider profile) must also sync the bias
   // toggle, or the card shows "Neutral" while measured bias drives the output.
   const loadBike = (config: SetupRequest, bikeId?: string) => {
-    setReq(config);
+    // Bikes saved before the sag window existed don't carry one.
+    setReq({ sag_window_pct: defaultSetup.sag_window_pct, ...config });
     // Remember which garage row this came from, so runs saved afterwards can
     // point at it. The bike *name* is stored on the run too — that's the
     // historical record, and it must survive the bike being deleted.
@@ -229,6 +230,9 @@ export default function App() {
               onChange={(v) => set({ front_sag_pct: v })} />
             <Slider label="Rear sag" unit="%" min={20} max={40} value={req.rear_sag_pct}
               onChange={(v) => set({ rear_sag_pct: v })} />
+            <Slider label="Sag window ±" unit="%" min={0} max={10}
+              value={req.sag_window_pct ?? 0}
+              onChange={(v) => set({ sag_window_pct: v })} />
             <hr className="border-neutral-800" />
             <Slider label="Progression" unit="%" min={0} max={35}
               value={req.bike.leverage.progression_pct}

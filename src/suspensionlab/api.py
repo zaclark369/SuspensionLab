@@ -182,6 +182,9 @@ class SetupRequest(BaseModel):
     shock_damper: DamperIn | str | None = None
     # Nudge the damper heuristic using this rider's logged run feedback.
     use_feedback: bool = False
+    # Riders aim for a sag range ("25-35%"), not a point. When set, the
+    # response also solves sag -w and +w, so the answer is a bracket.
+    sag_window_pct: Annotated[float, Field(ge=0, le=10)] = 0
 
 
 def _curves(bike, shock, rec) -> dict:
@@ -277,7 +280,25 @@ def api_recommend(req: SetupRequest):
     if fd and sd:
         damper_clicks = suggestion_to_clicks(rec.dampers, fd, sd)
 
+    # Across a typical sag preference the right spring moves more than the
+    # model's error, so show both ends rather than imply one right answer.
+    sag_window = None
+    if req.sag_window_pct:
+        def at(step: float) -> dict:
+            f = max(req.front_sag_pct + step, 1.0)
+            r = max(req.rear_sag_pct + step, 1.0)
+            s = recommend(bike, rider, fork, shock, bias=bias,
+                          gradient_pct=req.gradient_pct,
+                          front_sag_pct=f, rear_sag_pct=r).setup
+            return {"front_sag_pct": f, "rear_sag_pct": r,
+                    "front_pressure_psi": s.front_pressure_psi,
+                    "rear_pressure_psi": s.rear_pressure_psi,
+                    "rear_coil_lbin": s.rear_coil_lbin}
+        w = req.sag_window_pct
+        sag_window = {"pct": w, "firmer": at(-w), "softer": at(w)}
+
     return {
+        "sag_window": sag_window,
         "setup": vars(rec.setup),
         "dampers": vars(rec.dampers),
         "damper_clicks": damper_clicks,

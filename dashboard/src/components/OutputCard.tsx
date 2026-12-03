@@ -1,5 +1,5 @@
 import type { Recommendation } from "../api";
-import { fmtPressure, type Units } from "../units";
+import { fmtPressure, sagWindowLine, type Units } from "../units";
 
 export function OutputCard({
   rec, loading, error, units,
@@ -22,14 +22,17 @@ export function OutputCard({
         <div className="space-y-3 text-sm">
           <Row label="Fork pressure"
             value={`${fmtPressure(rec.setup.front_pressure_psi, units.pressure)} ${units.pressure}`}
-            sub={`sag ${rec.setup.front_sag_mm} mm`} />
+            sub={`sag ${rec.setup.front_sag_mm} mm`}
+            range={sagWindowLine(rec, "front", units.pressure)} />
           {rec.setup.rear_pressure_psi != null ? (
             <Row label="Shock pressure"
               value={`${fmtPressure(rec.setup.rear_pressure_psi, units.pressure)} ${units.pressure}`}
-              sub={`sag ${rec.setup.rear_sag_mm} mm wheel / ${rec.setup.rear_shock_stroke_at_sag_mm} mm stroke`} />
+              sub={`sag ${rec.setup.rear_sag_mm} mm wheel / ${rec.setup.rear_shock_stroke_at_sag_mm} mm stroke`}
+              range={sagWindowLine(rec, "rear", units.pressure)} />
           ) : (
             <Row label="Coil rate" value={rec.setup.rear_coil_lbin != null
-              ? `${rec.setup.rear_coil_lbin} lb/in` : "—"} />
+              ? `${rec.setup.rear_coil_lbin} lb/in` : "—"}
+              range={sagWindowLine(rec, "rear", units.pressure)} />
           )}
           <Row label="Volume spacers"
             value={rec.shock_tokens
@@ -95,13 +98,16 @@ export function OutputCard({
   );
 }
 
-function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Row({ label, value, sub, range }: {
+  label: string; value: string; sub?: string; range?: string;
+}) {
   return (
     <div className="flex items-baseline justify-between border-b border-neutral-800/60 pb-1">
       <span className="text-neutral-400">{label}</span>
       <span className="text-right">
         <span className="font-medium tabular-nums">{value}</span>
         {sub && <span className="block text-[11px] text-neutral-500">{sub}</span>}
+        {range && <span className="block text-[11px] text-sky-300">{range}</span>}
       </span>
     </div>
   );

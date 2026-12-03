@@ -1,3 +1,5 @@
+import type { Recommendation, SagWindowEnd } from "./api";
+
 // Display/entry units only. Everything crossing the API stays canonical
 // (kg, psi) so the physics and stored configs never depend on a UI setting.
 
@@ -25,6 +27,23 @@ export const displayToPsi = (v: number, u: PressureUnit) =>
   u === "bar" ? v * PSI_PER_BAR : v;
 
 /** Sensible precision per unit — bar needs a decimal, psi doesn't. */
+/**
+ * "25–35% sag: 750–525 lb/in", the spring at each end of the sag window, firm
+ * end first. Undefined when no window was requested.
+ */
+export function sagWindowLine(
+  rec: Recommendation, end: "front" | "rear", pressure: PressureUnit,
+): string | undefined {
+  const w = rec.sag_window;
+  if (!w) return undefined;
+  const pct = (e: SagWindowEnd) => end === "front" ? e.front_sag_pct : e.rear_sag_pct;
+  const coil = end === "rear" && w.firmer.rear_pressure_psi == null;
+  const val = (e: SagWindowEnd) => coil ? `${e.rear_coil_lbin}`
+    : fmtPressure(end === "front" ? e.front_pressure_psi : e.rear_pressure_psi, pressure);
+  return `${pct(w.firmer)}–${pct(w.softer)}% sag: ${val(w.firmer)}–${val(w.softer)} `
+    + (coil ? "lb/in" : pressure);
+}
+
 export const fmtPressure = (psi: number | null, u: PressureUnit): string => {
   if (psi == null) return "—";
   const v = psiToDisplay(psi, u);

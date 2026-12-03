@@ -79,6 +79,8 @@ export interface SetupRequest {
   shock_damper?: DamperIn | string | null;
   /** Nudge damper suggestions using this rider's logged run feedback. */
   use_feedback?: boolean;
+  /** Also solve at sag -/+ this many percent, so the answer is a bracket. */
+  sag_window_pct?: number;
 }
 
 /** Clicks counted on your own damper, fully closed -> open. null = no adjuster. */
@@ -120,7 +122,18 @@ export interface ShockTokens {
   cc: number;
 }
 
+/** The spring at one end of the sag window. */
+export interface SagWindowEnd {
+  front_sag_pct: number;
+  rear_sag_pct: number;
+  front_pressure_psi: number | null;
+  rear_pressure_psi: number | null;
+  rear_coil_lbin: number | null;
+}
+
 export interface Recommendation {
+  /** Firmer = less sag, softer = more. Null when no window was asked for. */
+  sag_window?: { pct: number; firmer: SagWindowEnd; softer: SagWindowEnd } | null;
   setup: SolvedSetup;
   dampers: DamperSuggestion;
   damper_clicks: Record<string, string> | null;
