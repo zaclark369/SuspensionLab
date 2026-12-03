@@ -1,0 +1,73 @@
+# 2020 Commencal Meta TR 29 British Signature edition (L) — trail. Caz's bike.
+# Geometry: geometrygeeks L chart — AUTHORITATIVE: HA 66.5, CS 434, WB 1218,
+#   reach 475, BB drop 38, shock 210x50. Travel 130 rear / 150 front.
+#   Progression ~15% ESTIMATE. No flip-chip (fixed geo).
+# Factory Fox 36 GRIP2 (150mm) + Fox DPX2 (air, lever + rebound only).
+bike:
+  name: Commencal Meta TR 29 (L, Signature)
+  wheelbase_mm: 1218
+  chainstay_mm: 434
+  bb_height_mm: 337          # 29" radius - 38mm BB drop
+  head_angle_deg: 66.5
+  front_travel_mm: 150
+  rear_travel_mm: 130
+  shock_stroke_mm: 50        # 210x50
+  bike_mass_kg: 15.5
+  leverage:
+    avg: 2.6                 # 130 / 50
+    progression_pct: 15      # ESTIMATE
+
+rider:
+  name: Caz
+  # Measured: 87.3 lb front / 158.3 lb rear on two scales, bike + rider,
+  # level ground. Implies 3.5 kg more rider than the Spire measurement did,
+  # which is the two bike-mass estimates disagreeing, not the rider changing.
+  mass_kg: 95.9
+  height_mm: 1780
+  cog_height_mm: 1000
+  neutral_bias: 0.356
+
+fork_spring:
+  # Fitted to Caz's known-good 89 psi at the measured bias. Implies a 28.1 mm
+  # bore, too small for a 36 - same model error as the Spire shock, same
+  # suspect. See docs/validation.md.
+  piston_area_mm2: 620
+  chamber_volume_cc: 240
+  stroke_mm: 150
+  pressure_psi: 89         # what Caz runs
+  spacer_volume_cc: 0.0
+  negative_spring_n: 160
+  token_cc: 9.0
+  max_tokens: 5
+# Fox DPX2 air. Chamber and piston figures are estimates until
+# piston_area_mm2 is calibrated against a known-good pressure.
+shock_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 980
+  chamber_volume_cc: 280
+  stroke_mm: 50
+  pressure_psi: 100
+  spacer_volume_cc: 0.0
+  negative_spring_n: 230
+  token_cc: 4.0
+  max_tokens: 6
+dampers:
+  # Clicks fully closed -> open, counted on the unit. null = no
+  # external adjuster for that circuit.
+  fork:
+    name: Fox GRIP2
+    hsc: 16
+    lsc: 12
+    hsr: 8
+    lsr: 12
+  shock:
+    name: Fox DPX2
+    hsc: null
+    lsc: 10
+    hsr: null
+    lsr: 12
+targets:
+  gradient_pct: 12
+  front_sag_pct: 18
+  rear_sag_pct: 30

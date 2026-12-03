@@ -1,0 +1,52 @@
+# Approximate Pivot Phoenix (the article's test bike) — replace with real
+# kinematics from Linkage Design for accuracy.
+bike:
+  name: Pivot Phoenix (approx)
+  wheelbase_mm: 1260
+  chainstay_mm: 445
+  bb_height_mm: 350
+  head_angle_deg: 62.5
+  front_travel_mm: 203
+  rear_travel_mm: 210
+  shock_stroke_mm: 75
+  bike_mass_kg: 17.5
+  leverage:
+    # progressive start, flat middle, ramp at end (unusual kinematics
+    # called out in the article)
+    points:
+      - [0, 3.15]
+      - [40, 2.95]
+      - [90, 2.80]
+      - [140, 2.78]
+      - [180, 2.65]
+      - [210, 2.45]
+
+rider:
+  name: Caz
+  mass_kg: 80
+  height_mm: 1780
+  cog_height_mm: 1000
+  neutral_bias: 0.42
+
+fork_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 1100
+  chamber_volume_cc: 300
+  stroke_mm: 203
+  pressure_psi: 85
+  spacer_volume_cc: 0.0
+  negative_spring_n: 150.0
+shock_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 1050
+  chamber_volume_cc: 320
+  stroke_mm: 75
+  pressure_psi: 200
+  spacer_volume_cc: 2.25
+  negative_spring_n: 150.0
+targets:
+  gradient_pct: 30
+  front_sag_pct: 20
+  rear_sag_pct: 30

@@ -1,0 +1,65 @@
+# Generic enduro bike with RockShox Zeb (170mm) + Super Deluxe.
+# Replace geometry/leverage with your actual frame's numbers.
+bike:
+  name: Enduro w/ Zeb + Super Deluxe
+  wheelbase_mm: 1240
+  chainstay_mm: 440
+  bb_height_mm: 345
+  head_angle_deg: 64.0
+  front_travel_mm: 170
+  rear_travel_mm: 160
+  shock_stroke_mm: 65      # e.g. 230x65
+  bike_mass_kg: 16.0
+  leverage:
+    avg: 2.55
+    progression_pct: 18
+
+rider:
+  name: Caz
+  mass_kg: 80
+  height_mm: 1780
+  cog_height_mm: 1000
+  neutral_bias: 0.42
+
+# RockShox Zeb DebonAir+ (approx). DebonAir+ runs a large negative
+# chamber -> supple top of stroke; modelled here via negative_spring_n.
+# Bottomless Tokens are ~7.5cc each for Zeb.
+fork_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 1150
+  chamber_volume_cc: 280
+  stroke_mm: 170
+  pressure_psi: 70
+  spacer_volume_cc: 7.5
+  negative_spring_n: 220
+# RockShox Super Deluxe air (approx values for a 230x65 can).
+# Air-can Bottomless Tokens are ~2.5cc-5cc depending on size.
+shock_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 1000
+  chamber_volume_cc: 300
+  stroke_mm: 65
+  pressure_psi: 190
+  spacer_volume_cc: 0
+  negative_spring_n: 150.0
+dampers:
+  # Clicks fully closed -> open, counted on the unit. null = no
+  # external adjuster for that circuit.
+  fork:
+    name: RockShox Charger 3/3.1 RC2
+    hsc: 5
+    lsc: 15
+    hsr: null
+    lsr: 18
+  shock:
+    name: RockShox Super Deluxe Ultimate RC2T
+    hsc: 5
+    lsc: 5
+    hsr: null
+    lsr: 12
+targets:
+  gradient_pct: 12       # enduro/trail rather than the 30% DH default
+  front_sag_pct: 18
+  rear_sag_pct: 30

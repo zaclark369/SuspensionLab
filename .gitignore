@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+
+# Node / dashboard
+node_modules/
+dashboard/dist/
+*.tsbuildinfo
+
+# Env
+.venv/
+.venv311/
+
+# Model assets (downloaded, not committed — see models/README.md)
+models/*.task
+
+# Runtime data (job DB + uploaded media)
+.data/
+src/*.egg-info/

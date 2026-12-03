@@ -1,0 +1,68 @@
+# Forbidden Dreadnought V2 (2024-26, Large = S3, MX) — high-pivot enduro.
+# Geometry: Forbidden's official MX chart (S3) — AUTHORITATIVE: HA 63.1, rear-
+#   centre 460, WB 1288.8, BB height 341, BB drop -19.6, reach 471. Shock
+#   205x60 trunnion per forbiddenbike.com/bikes/dreadnought (some retailers
+#   list 205x65; they're wrong), 26% progression (Pinkbike/AMB).
+# RockShox Zeb Ultimate (3.2 damper) + Push Eleven Six COIL (550 lb/in).
+# High-pivot idler is not modelled (leverage only).
+bike:
+  name: Forbidden Dreadnought V2 (L, MX)
+  wheelbase_mm: 1289         # S3 MX (1288.8)
+  chainstay_mm: 460          # rear centre, S3
+  bb_height_mm: 341
+  head_angle_deg: 63.1
+  front_travel_mm: 170
+  rear_travel_mm: 160
+  shock_stroke_mm: 60        # 205x60, per Forbidden
+  bike_mass_kg: 17.5
+  leverage:
+    avg: 2.67                # 160 / 60
+    progression_pct: 26
+
+rider:
+  # The bike's owner, not Caz: 190 lb (86.2 kg) without gear, plus an assumed
+  # 4 kg of riding kit. Aims for 25-35% rear sag. Bias is the generic
+  # assumption, never measured for this rider.
+  name: Dreadnought owner
+  mass_kg: 90.2
+  height_mm: 1780
+  cog_height_mm: 1000
+  neutral_bias: 0.42
+
+fork_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 900
+  chamber_volume_cc: 290
+  stroke_mm: 170
+  pressure_psi: 100
+  spacer_volume_cc: 0.0
+  negative_spring_n: 220
+  token_cc: 7.5
+  max_tokens: 4
+# Push Eleven Six coil, 550 lb/in.
+shock_spring:
+  # Coil: rate is what you actually fitted, not an estimate.
+  type: coil
+  rate_n_per_mm: 96.3
+  stroke_mm: 60
+  preload_mm: 0.0
+dampers:
+  # Clicks fully closed -> open, counted on the unit. null = no
+  # external adjuster for that circuit.
+  fork:
+    name: RockShox Charger 3/3.1 RC2
+    hsc: 5
+    lsc: 15
+    hsr: null
+    lsr: 18
+  shock:
+    name: Push Eleven Six
+    hsc: 8
+    lsc: 16
+    hsr: 8
+    lsr: 16
+targets:
+  gradient_pct: 18
+  front_sag_pct: 18
+  rear_sag_pct: 30

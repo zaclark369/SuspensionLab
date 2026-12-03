@@ -1,0 +1,59 @@
+name: Share a setup
+description: A bike you've set up and what you actually run. This is the data that tests the model.
+title: "Setup: <bike, size>"
+labels: ["setup-data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. Every setup here is a test the model either passes or fails.
+        Coil shocks are the most useful: there's no piston area to fit, so a
+        coil rate is a clean check of the physics.
+
+        Only what you run and what you weigh, please. Nothing measured off the
+        fork or shock.
+  - type: input
+    id: bike
+    attributes:
+      label: Bike
+      description: Make, model, year, size, and flip-chip position if it has one.
+      placeholder: Forbidden Dreadnought V2, S3, MX
+    validations:
+      required: true
+  - type: input
+    id: weight
+    attributes:
+      label: Your weight in riding kit
+      description: Helmet, pack, shoes, water. Say kg or lb.
+      placeholder: 82 kg
+    validations:
+      required: true
+  - type: input
+    id: shock
+    attributes:
+      label: Shock and what you run in it
+      description: Model, coil rate or air pressure, and token count if air.
+      placeholder: Push Eleven Six, 550 lb/in coil
+    validations:
+      required: true
+  - type: input
+    id: fork
+    attributes:
+      label: Fork and what you run in it
+      placeholder: Zeb Ultimate, 85 psi, 2 tokens
+  - type: input
+    id: sag
+    attributes:
+      label: Target sag, if you set one
+      placeholder: 30% rear, 20% front
+  - type: input
+    id: scales
+    attributes:
+      label: Two-scale reading, if you have one
+      description: Scale under each wheel, you on the bike in attack position. Front and rear.
+      placeholder: 40 kg front / 58 kg rear
+  - type: textarea
+    id: notes
+    attributes:
+      label: How it rides
+      description: Happy with it? Harsh, wallowy, bottoming? Anything you changed and why.

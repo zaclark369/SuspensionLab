@@ -1,0 +1,390 @@
+# Starting-point frame data for common bikes, so a new user can pick their
+# bike instead of typing eight numbers off a geometry chart.
+#
+# What's here: only the frame fields the physics consumes. Reach, stack, seat
+# angle and the rest are not, because nothing in the model reads them.
+#
+# Where it comes from: manufacturer geometry charts, which brands publish so
+# they get republished. Every entry cites its `source`. Nothing here is
+# scraped from a review site.
+#
+# `avg_lr` is not stored — it's rear_travel_mm / shock_stroke_mm, derived on
+# load. `progression_pct` is the one field a spec page won't give you, so it
+# carries `progression_source` saying where it came from; `estimate` or
+# `default` means nobody has checked it against a curve.
+#
+# `bike_mass_kg` is a claimed build weight and will be wrong for yours. Edit
+# it. Adding a bike: see docs/bike-library.md.
+
+- slug: transition-spire-lg-high
+  suspension_type: Horst link
+  name: Transition Spire (LG, high)
+  brand: Transition
+  years: [2021, 2026]
+  size: LG
+  wheelbase_mm: 1287
+  chainstay_mm: 446
+  bb_height_mm: 350
+  head_angle_deg: 63.0
+  front_travel_mm: 170
+  rear_travel_mm: 170
+  shock_stroke_mm: 65
+  bike_mass_kg: 16.5
+  progression_pct: 23
+  progression_source: manufacturer
+  source: https://www.transitionbikes.com/Bikes/Spire
+
+- slug: transition-spire-md-low
+  suspension_type: Horst link
+  name: Transition Spire Alloy (MD, low)
+  brand: Transition
+  years: [2021, 2026]
+  size: MD
+  wheelbase_mm: 1259
+  chainstay_mm: 448
+  bb_height_mm: 343
+  head_angle_deg: 62.5
+  front_travel_mm: 170
+  rear_travel_mm: 170
+  shock_stroke_mm: 65
+  bike_mass_kg: 17.0
+  progression_pct: 23
+  progression_source: manufacturer
+  source: https://www.transitionbikes.com/Bikes/Spire
+
+- slug: specialized-stumpjumper-evo-s3-low
+  suspension_type: Horst link
+  name: Stumpjumper EVO Comp Alloy (S3, low)
+  brand: Specialized
+  years: [2021, 2024]
+  size: S3
+  wheelbase_mm: 1249
+  chainstay_mm: 441
+  bb_height_mm: 336          # approximate: Specialized's page doesn't state it
+  head_angle_deg: 64.0
+  front_travel_mm: 160
+  rear_travel_mm: 150
+  shock_stroke_mm: 55
+  bike_mass_kg: 15.5
+  progression_pct: 15
+  progression_source: estimate
+  source: https://www.specialized.com/us/en/stumpjumper-evo-comp-alloy/p/199210
+
+- slug: forbidden-dreadnought-v2-s3-mx
+  suspension_type: high pivot idler
+  name: Forbidden Dreadnought V2 (S3, MX)
+  brand: Forbidden
+  years: [2024, 2026]
+  size: S3
+  wheelbase_mm: 1289
+  chainstay_mm: 460
+  bb_height_mm: 341
+  head_angle_deg: 63.1
+  front_travel_mm: 170
+  rear_travel_mm: 160
+  shock_stroke_mm: 60
+  bike_mass_kg: 17.5
+  progression_pct: 26        # quoted in reviews, not on Forbidden's page
+  progression_source: estimate
+  # Shock 205x60 per Forbidden's page (some retailers say 205x65; they're wrong).
+  source: https://forbiddenbike.com/bikes/dreadnought/
+
+- slug: forbidden-druid-v2-s3-29
+  suspension_type: high pivot idler
+  name: Forbidden Druid V2 (S3, 29)
+  brand: Forbidden
+  years: [2023, 2026]
+  size: S3
+  wheelbase_mm: 1259
+  chainstay_mm: 452
+  bb_height_mm: 337
+  head_angle_deg: 65.0
+  front_travel_mm: 150
+  rear_travel_mm: 130
+  shock_stroke_mm: 50
+  bike_mass_kg: 15.5
+  progression_pct: 30        # quoted in reviews, not on Forbidden's page
+  progression_source: estimate
+  # Shock 185x50 per Forbidden's page.
+  source: https://forbiddenbike.com/bikes/druid/
+
+# --- Enduro, 160-180mm rear ------------------------------------------------
+# BB height is taken straight from the chart where the brand publishes it,
+# rather than converted from BB drop, so no wheel-radius assumption creeps in.
+
+- slug: santa-cruz-megatower-2-l-low
+  suspension_type: VPP
+  name: Santa Cruz Megatower 2 (L, low)
+  brand: Santa Cruz
+  years: [2023, 2024]
+  size: L
+  wheelbase_mm: 1266
+  chainstay_mm: 441          # rear centre, low
+  bb_height_mm: 342.5
+  head_angle_deg: 63.5
+  front_travel_mm: 170
+  rear_travel_mm: 165
+  shock_stroke_mm: 62.5      # 230x62.5
+  bike_mass_kg: 15.7         # claimed, Carbon C base build
+  progression_pct: 22        # short dual-link, see docs/bike-library.md
+  progression_source: estimate
+  source: https://www.santacruzbicycles.com/pages/product-support/megatower-2-my24
+
+- slug: santa-cruz-nomad-6-l-low
+  suspension_type: VPP
+  name: Santa Cruz Nomad 6 (L, low, MX)
+  brand: Santa Cruz
+  years: [2023, 2024]
+  size: L
+  wheelbase_mm: 1270
+  chainstay_mm: 444          # rear centre, low
+  bb_height_mm: 343
+  head_angle_deg: 63.5
+  front_travel_mm: 170
+  rear_travel_mm: 170
+  shock_stroke_mm: 65        # 230x65
+  bike_mass_kg: 15.6         # claimed, Carbon C base build
+  progression_pct: 22        # short dual-link, see docs/bike-library.md
+  progression_source: estimate
+  source: https://www.santacruzbicycles.com/pages/product-support/nomad-6-my24
+
+- slug: ibis-hd6-lg-mx
+  name: Ibis HD6 (LG, MX)
+  brand: Ibis
+  years: [2023, 2026]
+  size: LG
+  wheelbase_mm: 1288
+  chainstay_mm: 435
+  bb_height_mm: 345          # chart figure, with 2.5WT tyres
+  head_angle_deg: 64.0
+  front_travel_mm: 180
+  rear_travel_mm: 165
+  shock_stroke_mm: 65        # 230x65
+  suspension_type: DW-link
+  progression_pct: 22        # short dual-link, see docs/bike-library.md
+  progression_source: estimate
+  source: https://www.ibiscycles.com/bikes/hd6
+
+- slug: trek-slash-gen6-l-mx
+  name: Trek Slash Gen 6 (19.5/L, MX)
+  brand: Trek
+  years: [2024, 2026]
+  size: L
+  wheelbase_mm: 1277.7
+  chainstay_mm: 434.2
+  bb_height_mm: 351.1
+  head_angle_deg: 63.3
+  front_travel_mm: 170
+  rear_travel_mm: 170
+  shock_stroke_mm: 65        # Float X 230x65
+  bike_mass_kg: 16.7         # claimed for size M, the only size Trek lists
+  suspension_type: high pivot idler
+  progression_pct: 26        # high pivot, see docs/bike-library.md
+  progression_source: estimate
+  source: https://www.trekbikes.com/us/en_US/bikes/mountain-bikes/trail-mountain-bikes/slash/slash-8-gen-6/p/5302800/
+
+- slug: transition-patrol-lg-low
+  name: Transition Patrol (LG, low, MX)
+  brand: Transition
+  years: [2022, 2026]
+  size: LG
+  wheelbase_mm: 1268
+  chainstay_mm: 442
+  bb_height_mm: 333
+  head_angle_deg: 63.0
+  front_travel_mm: 160
+  rear_travel_mm: 160
+  shock_stroke_mm: 60        # 205x60 trunnion (205x65 gives 170mm)
+  suspension_type: Horst link
+  progression_pct: 15        # Horst link, see docs/bike-library.md
+  progression_source: estimate
+  source: https://www.transitionbikes.com/Bikes/Patrol
+
+- slug: transition-scout-md
+  name: Transition Scout (MD, 27.5)
+  brand: Transition
+  years: [2022, 2026]
+  size: MD
+  wheelbase_mm: 1217
+  chainstay_mm: 430
+  bb_height_mm: 337
+  head_angle_deg: 64.0
+  front_travel_mm: 150
+  rear_travel_mm: 150
+  shock_stroke_mm: 57.5      # 205x57.5 trunnion
+  suspension_type: Horst link
+  progression_pct: 15
+  progression_source: estimate
+  source: https://www.transitionbikes.com/Bikes/Scout
+
+- slug: transition-smuggler-lg
+  name: Transition Smuggler Carbon (LG, 29)
+  brand: Transition
+  years: [2022, 2026]
+  size: LG
+  wheelbase_mm: 1247         # carbon
+  chainstay_mm: 440          # carbon
+  bb_height_mm: 340
+  head_angle_deg: 65.0
+  front_travel_mm: 140
+  rear_travel_mm: 130
+  shock_stroke_mm: 50        # 210x50
+  suspension_type: Horst link
+  progression_pct: 15
+  progression_source: estimate
+  source: https://www.transitionbikes.com/Bikes/Smuggler
+
+- slug: transition-tr11-lg-low
+  name: Transition TR11 (LG, low, 27.5)
+  brand: Transition
+  years: [2018, 2026]
+  size: LG
+  wheelbase_mm: 1303
+  chainstay_mm: 452          # low
+  bb_height_mm: 344          # low
+  head_angle_deg: 62.6       # low
+  front_travel_mm: 200
+  rear_travel_mm: 211
+  shock_stroke_mm: 75        # 225x75
+  suspension_type: Horst link
+  progression_pct: 15
+  progression_source: estimate
+  source: https://www.transitionbikes.com/Bikes/TR11
+
+- slug: ibis-ripmo-lg
+  name: Ibis Ripmo (LG, 29)
+  brand: Ibis
+  years: [2021, 2026]
+  size: LG
+  wheelbase_mm: 1286
+  chainstay_mm: 438
+  bb_height_mm: 349
+  head_angle_deg: 64.5
+  front_travel_mm: 160
+  rear_travel_mm: 150
+  shock_stroke_mm: 60        # 230x60
+  suspension_type: DW-link
+  progression_pct: 22
+  progression_source: estimate
+  source: https://www.ibiscycles.com/bikes/ripmo
+
+- slug: ibis-ripley-lg
+  name: Ibis Ripley (LG, 29)
+  brand: Ibis
+  years: [2021, 2026]
+  size: LG
+  wheelbase_mm: 1279
+  chainstay_mm: 440
+  bb_height_mm: 335
+  head_angle_deg: 64.9
+  front_travel_mm: 140
+  rear_travel_mm: 130
+  shock_stroke_mm: 52.5      # 210x52.5
+  suspension_type: DW-link
+  progression_pct: 22
+  progression_source: estimate
+  source: https://www.ibiscycles.com/bikes/ripley
+
+- slug: santa-cruz-bronson-5-l-low
+  name: Santa Cruz Bronson 5 (L, low, MX)
+  brand: Santa Cruz
+  years: [2024, 2025]
+  size: L
+  wheelbase_mm: 1267
+  chainstay_mm: 442
+  bb_height_mm: 341
+  head_angle_deg: 63.9
+  front_travel_mm: 160
+  rear_travel_mm: 150
+  shock_stroke_mm: 57.5      # 230x57.5
+  suspension_type: VPP
+  progression_pct: 22
+  progression_source: estimate
+  source: https://www.santacruzbicycles.com/pages/product-support/bronson-5-my25
+
+- slug: santa-cruz-hightower-4-l-low
+  name: Santa Cruz Hightower 4 (L, low)
+  brand: Santa Cruz
+  years: [2024, 2025]
+  size: L
+  wheelbase_mm: 1264
+  chainstay_mm: 439
+  bb_height_mm: 341
+  head_angle_deg: 63.9
+  front_travel_mm: 160
+  rear_travel_mm: 150
+  shock_stroke_mm: 57.5      # 230x57.5
+  suspension_type: VPP
+  progression_pct: 22
+  progression_source: estimate
+  source: https://www.santacruzbicycles.com/pages/product-support/hightower-4-my25
+
+- slug: santa-cruz-tallboy-5-l-low
+  name: Santa Cruz Tallboy 5 (L, low)
+  brand: Santa Cruz
+  years: [2024, 2025]
+  size: L
+  wheelbase_mm: 1199
+  chainstay_mm: 434
+  bb_height_mm: 332
+  head_angle_deg: 65.5
+  front_travel_mm: 130
+  rear_travel_mm: 120
+  shock_stroke_mm: 45        # 190x45
+  suspension_type: VPP
+  progression_pct: 22
+  progression_source: estimate
+  source: https://www.santacruzbicycles.com/pages/product-support/tallboy-5-my25
+
+- slug: santa-cruz-v10-8-l
+  name: Santa Cruz V10 8 (L, mid chainstay)
+  brand: Santa Cruz
+  years: [2023, 2024]
+  size: L
+  wheelbase_mm: 1302
+  chainstay_mm: 455          # adjustable 450/455/460, mid
+  bb_height_mm: 356
+  head_angle_deg: 63.0
+  front_travel_mm: 203
+  rear_travel_mm: 208
+  shock_stroke_mm: 75        # 250x75
+  suspension_type: VPP
+  progression_pct: 22
+  progression_source: estimate
+  source: https://www.santacruzbicycles.com/pages/product-support/v10-8-my24
+
+- slug: yeti-sb160-lg
+  name: Yeti SB160 (LG, 29)
+  brand: Yeti
+  years: [2022, 2025]
+  size: LG
+  wheelbase_mm: 1270
+  chainstay_mm: 441
+  bb_height_mm: 353
+  head_angle_deg: 64.0
+  front_travel_mm: 170
+  rear_travel_mm: 160
+  shock_stroke_mm: 65        # 230x65
+  suspension_type: Switch Infinity
+  progression_pct: 22        # short dual-link family
+  progression_source: estimate
+  # Yeti's website renders geometry in inches only; these are the millimetre
+  # figures from the owner's manual (p.5 geometry, p.6 frame standards).
+  source: https://yeticycles.com/cms/media/f0e2ecd7-8b05-43b3-b71e-87e57c1d6657_YetiCycles_MY23_OwnersManual_SB160.pdf
+
+- slug: santa-cruz-5010-5-l-low
+  name: Santa Cruz 5010 5 (L, low, MX)
+  brand: Santa Cruz
+  years: [2024, 2025]
+  size: L
+  wheelbase_mm: 1213
+  chainstay_mm: 434
+  bb_height_mm: 334
+  head_angle_deg: 64.9
+  front_travel_mm: 140
+  rear_travel_mm: 130
+  shock_stroke_mm: 50        # 210x50
+  suspension_type: VPP
+  progression_pct: 22
+  progression_source: estimate
+  source: https://www.santacruzbicycles.com/pages/product-support/5010-5-my25

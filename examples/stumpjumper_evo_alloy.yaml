@@ -1,0 +1,78 @@
+# 2022 Specialized Stumpjumper EVO Comp Alloy (S3, LOW).
+# Geometry: Specialized/Vital/BikeRadar (S3, high) with LOW flip-chip applied
+#   (~-0.5 deg HA, -7mm BB). CONFIRMED: WB, CS, HA, travel.
+# Leverage: avg = travel/stroke; progression ~15% ESTIMATE (no Linkage data).
+# Fox 36 GRIP2 (160mm) + stock Fox Float X. Pressures pending your known-good.
+bike:
+  name: Stumpjumper EVO Comp Alloy (S3, low)
+  wheelbase_mm: 1249
+  chainstay_mm: 441
+  bb_height_mm: 336
+  head_angle_deg: 64.0
+  front_travel_mm: 160
+  rear_travel_mm: 150
+  shock_stroke_mm: 55        # 210x55
+  bike_mass_kg: 15.5
+  leverage:
+    avg: 2.73                # 150 / 55
+    progression_pct: 15      # ESTIMATE
+
+rider:
+  name: Caz
+  mass_kg: 80
+  height_mm: 1780
+  cog_height_mm: 1000
+  neutral_bias: 0.42
+
+fork_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 950
+  chamber_volume_cc: 240
+  stroke_mm: 160
+  pressure_psi: 100
+  spacer_volume_cc: 0.0
+  negative_spring_n: 160
+  token_cc: 9.0
+  max_tokens: 5
+shock_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 980
+  chamber_volume_cc: 280
+  stroke_mm: 55
+  pressure_psi: 100
+  spacer_volume_cc: 0.0
+  negative_spring_n: 230
+  token_cc: 4.0
+  max_tokens: 6
+dampers:
+  # Clicks fully closed -> open, counted on the unit. null = no
+  # external adjuster for that circuit.
+  fork:
+    name: Fox GRIP2
+    hsc: 16
+    lsc: 12
+    hsr: 8
+    lsr: 12
+  shock:
+    name: Fox Float X
+    hsc: null
+    lsc: 10
+    hsr: null
+    lsr: 14
+targets:
+  gradient_pct: 15
+  front_sag_pct: 18
+  rear_sag_pct: 30
+
+# Flip-chip (High/Low) at zero headset cup; ±1° cups shift HA a further ±1°.
+# BB height is approximate (Specialized's page doesn't state it); Low = High
+# -7mm per Specialized.
+geometry_options:
+  - name: High (0 cup)
+    head_angle_deg: 64.5
+    bb_height_mm: 343
+  - name: Low (0 cup)
+    head_angle_deg: 64.0
+    bb_height_mm: 336

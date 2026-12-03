@@ -1,0 +1,68 @@
+# Forbidden Druid V2 (Large = S3, 29") — high-pivot short-travel trail.
+# Geometry: Forbidden's official 29" chart (S3) — AUTHORITATIVE: HA 65.0, rear-
+#   centre 452, WB 1259, BB height 337, BB drop -35, reach 480. Shock 50mm
+#   stroke, avg LR ~2.6, ~30% progression (Pinkbike/MBR).
+# Lyrik Ultimate (prior-yr 3.1 damper) + RockShox Super Deluxe Ultimate (air).
+# High-pivot not modelled.
+bike:
+  name: Forbidden Druid V2 (L, 29)
+  wheelbase_mm: 1259
+  chainstay_mm: 452          # rear centre, S3
+  bb_height_mm: 337
+  head_angle_deg: 65.0
+  front_travel_mm: 150
+  rear_travel_mm: 130
+  shock_stroke_mm: 50
+  bike_mass_kg: 15.5
+  leverage:
+    avg: 2.6                 # Forbidden's published ~2.6 (not 130/50=2.6 by chance)
+    progression_pct: 30
+
+rider:
+  name: Caz
+  mass_kg: 80
+  height_mm: 1780
+  cog_height_mm: 1000
+  neutral_bias: 0.42
+
+fork_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 1000
+  chamber_volume_cc: 250
+  stroke_mm: 150
+  pressure_psi: 100
+  spacer_volume_cc: 0.0
+  negative_spring_n: 200
+  token_cc: 5.5
+  max_tokens: 5
+shock_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 965
+  chamber_volume_cc: 300
+  stroke_mm: 50
+  pressure_psi: 100
+  spacer_volume_cc: 0.0
+  negative_spring_n: 250
+  token_cc: 3.0
+  max_tokens: 6
+dampers:
+  # Clicks fully closed -> open, counted on the unit. null = no
+  # external adjuster for that circuit.
+  fork:
+    name: RockShox Charger 3/3.1 RC2
+    hsc: 5
+    lsc: 15
+    hsr: null
+    lsr: 18
+  shock:
+    name: RockShox Super Deluxe Ultimate RC2T
+    hsc: 5
+    lsc: 5
+    hsr: null
+    lsr: 12
+targets:
+  gradient_pct: 12
+  front_sag_pct: 18
+  rear_sag_pct: 32

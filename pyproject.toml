@@ -1,0 +1,37 @@
+[project]
+name = "suspensionlab"
+version = "0.1.0"
+description = "MTB suspension setup analysis: physics model + rider pose bias pipeline"
+readme = "README.md"
+# Table form rather than the PEP 639 SPDX string: that needs setuptools>=77,
+# and this project only requires >=68.
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["numpy>=2.0", "pandas", "pyyaml"]
+
+[project.optional-dependencies]
+vision = ["mediapipe", "opencv-python"]
+api = ["fastapi", "uvicorn", "python-multipart"]
+dev = ["pytest", "httpx", "ruff"]
+
+[project.scripts]
+suspensionlab = "suspensionlab.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+suspensionlab = ["data/*.yaml"]
+
+[tool.ruff]
+line-length = 88
+extend-exclude = [".venv", ".venv311", "dashboard"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+# E501: comments/tables in the physics docstrings run long by design.
+ignore = ["E501"]

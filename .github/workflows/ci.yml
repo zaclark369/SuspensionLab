@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"   # vision stack needs 3.11; physics runs anywhere
+      - run: pip install -e ".[api,dev]"
+      - run: ruff check .
+      - name: Scope check
+        # Guards the predictive-only rule and how we describe our own work.
+        # See tools/check_scope.py and "What it will not do" in the README.
+        run: python tools/check_scope.py
+      - name: Bike library check
+        # Range-checks the hand-typed geometry; see docs/bike-library.md.
+        run: python tools/check_bike_library.py
+      - name: Run tests
+        # test_pose.py self-skips without mediapipe + the model bundle.
+        run: pytest tests/ -q
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

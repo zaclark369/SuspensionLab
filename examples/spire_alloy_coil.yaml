@@ -1,0 +1,74 @@
+# Transition Spire alloy (M, LOW) — friend's coil-shock build.
+# Geometry: Transition SBG chart (MD, Low). CONFIRMED: HA, CS, WB, BB, reach.
+# Leverage: 23% progression (Transition's published stock figure).
+# Fox 38 GRIP2 + RockShox Super Deluxe COIL.
+# Coil: Sprindex 450-500 lb/in adjustable — modelled at ~475 lb/in (83 N/mm).
+bike:
+  name: Transition Spire Alloy (MD, low)
+  wheelbase_mm: 1259           # MD Low
+  chainstay_mm: 448            # MD Low
+  bb_height_mm: 343            # MD Low
+  head_angle_deg: 62.5
+  front_travel_mm: 170
+  rear_travel_mm: 170
+  shock_stroke_mm: 65        # 205x65 trunnion
+  bike_mass_kg: 17.0
+  leverage:
+    avg: 2.62                # 170 / 65
+    progression_pct: 23
+
+rider:
+  # The bike's owner, not Caz: 68 kg without gear, plus an assumed 4 kg of
+  # riding kit. Aims for 25-35% rear sag.
+  name: Spire MD owner
+  mass_kg: 72
+  height_mm: 1780
+  cog_height_mm: 1000
+  neutral_bias: 0.42
+
+fork_spring:
+  # estimates, not manufacturer figures - calibrate piston_area_mm2 against
+  # a pressure you know works (see `suspensionlab calibrate`)
+  piston_area_mm2: 1050
+  chamber_volume_cc: 260
+  stroke_mm: 170
+  pressure_psi: 100
+  spacer_volume_cc: 0.0
+  negative_spring_n: 170
+  token_cc: 9.0
+  max_tokens: 5
+# RockShox Super Deluxe Coil + Sprindex 450-500 lb/in (~475 lb/in modelled).
+shock_spring:
+  # Coil: rate is what you actually fitted, not an estimate.
+  type: coil
+  rate_n_per_mm: 83.2
+  stroke_mm: 65
+  preload_mm: 0.0
+dampers:
+  # Clicks fully closed -> open, counted on the unit. null = no
+  # external adjuster for that circuit.
+  fork:
+    name: Fox GRIP2
+    hsc: 16
+    lsc: 12
+    hsr: 8
+    lsr: 12
+  shock:
+    name: RockShox Super Deluxe Ultimate RC2T
+    hsc: 5
+    lsc: 5
+    hsr: null
+    lsr: 12
+targets:
+  gradient_pct: 15
+  front_sag_pct: 18
+  rear_sag_pct: 30
+
+# Flip-chip positions (dashboard selector; CLI ignores this block).
+geometry_options:
+  - name: Low
+    head_angle_deg: 62.5
+    bb_height_mm: 343
+  - name: High
+    head_angle_deg: 63.0
+    bb_height_mm: 350
