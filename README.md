@@ -12,7 +12,7 @@ Factory teams set suspension up from data. Most of us start at "30% sag" and
 guess. This is for riders who want to reason about their own setup without a
 race truck at the venue.
 
-![Setup Lab: the bike drawn at its predicted sag, with the recommended setup alongside](.github/media/setup-lab.png)
+![The bike drawn from its geometry, swept from topped out to bottomed out and back](.github/media/sag-sweep.gif)
 
 ## Does it work?
 
@@ -119,6 +119,8 @@ The dashboard (React) has a garage for bikes and riders, the side-view sketch
 above, a run log with side-by-side compare, and a phone-sized Trackside card.
 One rider profile can be carried across bikes, so a bike you have never set
 up starts from how you actually ride.
+
+![Setup Lab: the bike drawn at its predicted sag, with the recommended setup alongside](.github/media/setup-lab.png)
 
 ## What it will not do
 
