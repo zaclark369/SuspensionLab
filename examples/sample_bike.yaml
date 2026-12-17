@@ -1,4 +1,4 @@
-# Approximate Pivot Phoenix (the article's test bike) — replace with real
+# Approximate Pivot Phoenix, a generic DH sample — replace with real
 # kinematics from Linkage Design for accuracy.
 bike:
   name: Pivot Phoenix (approx)
@@ -11,8 +11,7 @@ bike:
   shock_stroke_mm: 75
   bike_mass_kg: 17.5
   leverage:
-    # progressive start, flat middle, ramp at end (unusual kinematics
-    # called out in the article)
+    # progressive start, flat middle, ramp at end
     points:
       - [0, 3.15]
       - [40, 2.95]

@@ -1,10 +1,8 @@
-"""Rider profiles — the persistence Phase 3 ("blind theory application")
-needs.
+"""Rider profiles.
 
 A rider profile is body stats plus, once a run has been analysed, a measured
-fore-aft bias. That profile can then be applied to *any* bike config, which is
-the article's cross-bike transfer: measure how you ride once, and carry it to
-a bike you've never set up.
+fore-aft bias. That profile can then be applied to *any* bike config: measure
+how you ride once, and carry it to a bike you've never set up.
 
 Same stdlib-sqlite3 store as jobs/runs/garage. Bias is stored as summary stats
 (mean + sigma) because that's all the engine consumes — see the note in

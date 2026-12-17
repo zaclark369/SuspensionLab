@@ -29,6 +29,7 @@ Run:  python tools/check_scope.py
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -68,6 +69,8 @@ RULES: list[tuple[str, str]] = [
      "nothing here is reverse-engineered; say what the code does"),
     (r"\bclone of\b",
      "implies copying a product; describe the mechanics instead"),
+    (r"\bthe article\b",
+     "describe the mechanics, not the source that inspired them"),
 
     # --- 3. own the artwork and the data ---
     (r"\bscrap\w+\b[^\n]{0,40}?"
@@ -88,9 +91,21 @@ COMPILED = [(re.compile(p, re.IGNORECASE), why) for p, why in RULES]
 ALLOW_MARKER = "scope-check: ok"
 
 
+def files() -> list[Path]:
+    """What would ship: tracked files plus new ones not yet added. Ignored and
+    locally excluded files (private notes) are not published, so not judged."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+            cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        return sorted(ROOT / p for p in out.splitlines())
+    except (OSError, subprocess.CalledProcessError):   # not a git checkout
+        return sorted(ROOT.rglob("*"))
+
+
 def scan() -> list[str]:
     problems: list[str] = []
-    for path in sorted(ROOT.rglob("*")):
+    for path in files():
         if not path.is_file() or path.suffix not in SCAN_SUFFIXES:
             continue
         if any(part in SKIP_DIRS for part in path.relative_to(ROOT).parts):
@@ -122,10 +137,9 @@ ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg",
 def scan_assets() -> list[str]:
     problems = []
     for d in ASSET_DIRS:
-        base = ROOT / d
-        if not base.is_dir():
-            continue
-        for path in sorted(base.rglob("*")):
+        for path in files():
+            if not path.relative_to(ROOT).as_posix().startswith(d + "/"):
+                continue
             if path.is_file() and path.suffix.lower() in ASSET_SUFFIXES:
                 rel = path.relative_to(ROOT).as_posix()
                 problems.append(
