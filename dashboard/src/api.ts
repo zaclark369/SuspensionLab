@@ -84,9 +84,18 @@ export interface SetupRequest {
   use_feedback?: boolean;
   /** Also solve at sag -/+ this many percent, so the answer is a bracket. */
   sag_window_pct?: number;
+  /** Garage vs trail; adds `garage` pressures to the response. */
+  conditions?: Conditions | null;
 }
 
 /** Clicks counted on your own damper, fully closed -> open. null = no adjuster. */
+export interface Conditions {
+  garage_temp_c: number;
+  garage_elev_m: number;
+  trail_temp_c: number;
+  trail_elev_m: number;
+}
+
 export interface DamperIn {
   name: string;
   hsc: number | null;
@@ -137,6 +146,9 @@ export interface SagWindowEnd {
 export interface Recommendation {
   /** Firmer = less sag, softer = more. Null when no window was asked for. */
   sag_window?: { pct: number; firmer: SagWindowEnd; softer: SagWindowEnd } | null;
+  /** What to pump in the garage so `setup` holds on the trail. Null without
+   *  conditions; rear is null on a coil. */
+  garage?: { front_pressure_psi: number; rear_pressure_psi: number | null } | null;
   setup: SolvedSetup;
   dampers: DamperSuggestion;
   damper_clicks: Record<string, string> | null;

@@ -345,6 +345,11 @@ function Compare({ ids }: { ids: [string, string] }) {
     } },
     { label: "Bias source", get: (r) => r.settings.measured_bias_mean != null
       ? `measured ${r.settings.measured_bias_mean.toFixed(3)}` : "neutral" },
+    { label: "Conditions", get: (r) => {
+      const c = r.settings.conditions;
+      return c ? `${c.garage_temp_c.toFixed(0)}→${c.trail_temp_c.toFixed(0)} °C, `
+        + `${Math.round(c.garage_elev_m)}→${Math.round(c.trail_elev_m)} m` : "—";
+    } },
     { label: "Fork damper", get: (r) => damperLabel(r.settings.fork_damper) },
     { label: "Shock damper", get: (r) => damperLabel(r.settings.shock_damper) },
     { label: "→ Fork psi", get: (r) => fmt(r.result.setup?.front_pressure_psi ?? null) },

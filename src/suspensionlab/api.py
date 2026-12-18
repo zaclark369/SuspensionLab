@@ -19,6 +19,7 @@ from .models.dampers import DamperSpec, suggestion_to_clicks
 from .models.rider import Rider
 from .models.springs import AirSpring, CoilSpring
 from .models.springs_presets import FORK_TOKENS, SHOCK_TOKENS
+from .physics.conditions import garage_psi
 from .recommend.engine import recommend
 from .recommend.feedback import offsets_from_runs
 
@@ -157,6 +158,19 @@ class DamperIn(BaseModel):
     lsr: Clicks | None = None
 
 
+TempC = Annotated[float, Field(ge=-40, le=50)]
+ElevM = Annotated[float, Field(ge=-500, le=5000)]
+
+
+class ConditionsIn(BaseModel):
+    """Where the rider pumps the air spring vs where they ride it. On a lift
+    day, "trail" means the middle of the descent."""
+    garage_temp_c: TempC = 20
+    garage_elev_m: ElevM = 0
+    trail_temp_c: TempC = 20
+    trail_elev_m: ElevM = 0
+
+
 def _damper_spec(value) -> DamperSpec | None:
     """Inline spec, or nothing."""
     if value is None:
@@ -188,6 +202,9 @@ class SetupRequest(BaseModel):
     # Riders aim for a sag range ("25-35%"), not a point. When set, the
     # response also solves sag -w and +w, so the answer is a bracket.
     sag_window_pct: Annotated[float, Field(ge=0, le=10)] = 0
+    # When set, the response also says what to pump in the garage so the
+    # solved pressures hold on the trail.
+    conditions: ConditionsIn | None = None
 
 
 def _curves(bike, shock, rec) -> dict:
@@ -300,14 +317,29 @@ def api_recommend(req: SetupRequest):
         w = req.sag_window_pct
         sag_window = {"pct": w, "firmer": at(-w), "softer": at(w)}
 
+    garage = None
+    rationale = list(rec.rationale)
+    if req.conditions:
+        c = req.conditions.model_dump()
+        s = rec.setup
+        garage = {
+            "front_pressure_psi": round(garage_psi(s.front_pressure_psi, **c), 1),
+            "rear_pressure_psi": (round(garage_psi(s.rear_pressure_psi, **c), 1)
+                                  if s.rear_pressure_psi is not None else None),
+        }
+        rationale.append("Pressures are trail targets; pump the garage values. "
+                         "Air pressure rises as the shock heats on a long run "
+                         "and comes back when it cools, so don't adjust it hot.")
+
     return {
+        "garage": garage,
         "sag_window": sag_window,
         "setup": vars(rec.setup),
         "dampers": vars(rec.dampers),
         "damper_clicks": damper_clicks,
         "volume_spacers_cc": rec.volume_spacers_cc,
         "shock_tokens": _tokens(req.shock_spring, rec),
-        "rationale": rec.rationale,
+        "rationale": rationale,
         "curves": _curves(bike, shock, rec),
     }
 

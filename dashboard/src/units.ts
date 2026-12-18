@@ -44,6 +44,14 @@ export function sagWindowLine(
     + (coil ? "lb/in" : pressure);
 }
 
+/** "Pump 82.1 psi in the garage", when conditions were sent. */
+export function pumpLine(
+  rec: Recommendation, end: "front" | "rear", pressure: PressureUnit,
+): string | undefined {
+  const psi = end === "front" ? rec.garage?.front_pressure_psi : rec.garage?.rear_pressure_psi;
+  return psi == null ? undefined : `Pump ${fmtPressure(psi, pressure)} ${pressure} in the garage`;
+}
+
 export const fmtPressure = (psi: number | null, u: PressureUnit): string => {
   if (psi == null) return "—";
   const v = psiToDisplay(psi, u);

@@ -14,6 +14,9 @@ import { DamperFields } from "./components/DamperFields";
 import { SpringFields } from "./components/SpringFields";
 import { Trackside } from "./components/Trackside";
 import { ScalesCard } from "./components/ScalesCard";
+import {
+  ConditionsFields, loadConditions, saveConditions, toRequest, type ConditionsState,
+} from "./components/ConditionsFields";
 import { ShareSetup } from "./components/ShareSetup";
 import { GettingStarted } from "./components/GettingStarted";
 import {
@@ -29,14 +32,20 @@ export default function App() {
   const [loadedBikeId, setLoadedBikeId] = useState<string | null>(null);
   const [units, setUnits] = useState<Units>(loadUnits);
 
+  const [cond, setCondState] = useState<ConditionsState>(loadConditions);
+  const setCond = (s: ConditionsState) => { saveConditions(s); setCondState(s); };
+  // Conditions ride along on the request but live outside `req`, so a saved
+  // bike never carries one day's weather. Runs do save them.
+  const fullReq: SetupRequest = { ...req, conditions: toRequest(cond) };
+
   const setUnit = (patch: Partial<Units>) =>
     setUnits((u) => { const next = { ...u, ...patch }; saveUnits(next); return next; });
 
   // Live recalculation: the request object is the query key, so any input
   // edit refetches. keepPreviousData avoids flicker between edits.
   const { data, isFetching, error, isPlaceholderData } = useQuery({
-    queryKey: ["recommend", req],
-    queryFn: () => recommend(req),
+    queryKey: ["recommend", fullReq],
+    queryFn: () => recommend(fullReq),
     placeholderData: keepPreviousData,
   });
   // keepPreviousData means a rejected request leaves the last good numbers on
@@ -53,7 +62,7 @@ export default function App() {
     if (!data) return;
     saveMut.mutate({
       bike_name: req.bike.name, rider_name: req.rider.name,
-      settings: req, result: data,
+      settings: fullReq, result: data,
       bias_mean: req.measured_bias_mean ?? null,
       bias_std: req.measured_bias_std ?? null,
       note, tags, bike_id: loadedBikeId,
@@ -182,7 +191,7 @@ export default function App() {
             server and reload.
           </p>
         ) : (
-          <Trackside req={req} rec={data} units={units} />
+          <Trackside req={fullReq} rec={data} units={units} />
         )
       ) : view === "start" ? (
         <GettingStarted />
@@ -234,6 +243,7 @@ export default function App() {
             <Slider label="Sag window ±" unit="%" min={0} max={10}
               value={req.sag_window_pct ?? 0}
               onChange={(v) => set({ sag_window_pct: v })} />
+            <ConditionsFields value={cond} onChange={setCond} units={units} />
             <hr className="border-neutral-800" />
             <Slider label="Progression" unit="%" min={0} max={35}
               value={req.bike.leverage.progression_pct}
