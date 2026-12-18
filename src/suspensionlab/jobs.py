@@ -112,13 +112,9 @@ def analyze_run(paths: dict, *, neutral_bias: float, sample_fps: float,
                  for t, b in zip(bias.timestamps_s, bias.bias, strict=True)],
     }
     if paths.get("gpx"):
-        from .telemetry.sync import load_gpx, sync
-        synced = sync(bias.timestamps_s, bias.bias, load_gpx(paths["gpx"]))
-        out["sections"] = [
-            {"section": int(i), "mean": float(r["mean"]), "std": float(r["std"])}
-            for i, r in synced.sections(4).iterrows()]
-        df = synced.df
-        if "lat" in df and "lon" in df:
-            out["track"] = [[float(lon), float(lat), float(b)] for lon, lat, b
-                            in zip(df["lon"], df["lat"], df["bias"], strict=True)]
+        from .telemetry.sync import load_gpx, sections, sync
+        run = sync(bias.timestamps_s, bias.bias, load_gpx(paths["gpx"]))
+        out["sections"] = sections(run)
+        out["track"] = [[float(lon), float(lat), float(b)] for lon, lat, b
+                        in zip(run["lon"], run["lat"], run["bias"], strict=True)]
     return out

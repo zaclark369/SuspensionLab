@@ -7,7 +7,7 @@ readme = "README.md"
 # and this project only requires >=68.
 license = { text = "MIT" }
 requires-python = ">=3.10"
-dependencies = ["numpy>=2.0", "pandas", "pyyaml"]
+dependencies = ["numpy>=2.0", "pyyaml"]
 
 [project.optional-dependencies]
 vision = ["mediapipe", "opencv-python"]
