@@ -1,5 +1,5 @@
 import type { Recommendation, SetupRequest } from "../api";
-import { fmtMass, fmtPressure, sagWindowLine, type Units } from "../units";
+import { fmtMass, fmtPressure, pumpLine, sagWindowLine, type Units } from "../units";
 
 // Trackside: the numbers you need standing next to the bike at the top of a
 // run. Read-only, big type, no controls to fat-finger with gloves on.
@@ -21,11 +21,13 @@ export function Trackside({ req, rec, units }: {
       <div className="grid grid-cols-2 gap-3">
         <Big label="Fork" value={fmtPressure(rec.setup.front_pressure_psi, units.pressure)}
           unit={units.pressure} sub={`${Math.round(rec.setup.front_sag_mm)} mm sag`}
-          range={sagWindowLine(rec, "front", units.pressure)} />
+          range={sagWindowLine(rec, "front", units.pressure)}
+          pump={pumpLine(rec, "front", units.pressure)} />
         {rec.setup.rear_pressure_psi != null ? (
           <Big label="Shock" value={fmtPressure(rec.setup.rear_pressure_psi, units.pressure)}
             unit={units.pressure} sub={`${Math.round(rec.setup.rear_sag_mm)} mm sag`}
-            range={sagWindowLine(rec, "rear", units.pressure)} />
+            range={sagWindowLine(rec, "rear", units.pressure)}
+            pump={pumpLine(rec, "rear", units.pressure)} />
         ) : (
           <Big label="Coil" value={rec.setup.rear_coil_lbin?.toString() ?? "—"}
             unit="lb/in" sub={`${Math.round(rec.setup.rear_sag_mm)} mm sag`}
@@ -55,8 +57,9 @@ export function Trackside({ req, rec, units }: {
   );
 }
 
-function Big({ label, value, unit, sub, range }: {
+function Big({ label, value, unit, sub, range, pump }: {
   label: string; value: string | null; unit: string; sub?: string; range?: string;
+  pump?: string;
 }) {
   return (
     <div className="rounded-lg border border-neutral-800 bg-neutral-900/50 p-4 text-center">
@@ -67,6 +70,7 @@ function Big({ label, value, unit, sub, range }: {
       <div className="text-xs text-neutral-400">{unit}</div>
       {sub && <div className="mt-1 text-xs text-neutral-400">{sub}</div>}
       {range && <div className="mt-1 text-xs text-sky-300">{range}</div>}
+      {pump && <div className="mt-1 text-xs text-amber-300">{pump}</div>}
     </div>
   );
 }

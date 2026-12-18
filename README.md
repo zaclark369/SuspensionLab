@@ -119,6 +119,9 @@ The dashboard (React) has a garage for bikes and riders, the side-view sketch
 above, a run log with side-by-side compare, and a phone-sized Trackside card.
 One rider profile can be carried across bikes, so a bike you have never set
 up starts from how you actually ride.
+Set pressure in a warm garage and ride somewhere cold or high, and a
+conditions panel tells you what to pump at home so the spring is right on
+the trail.
 
 ![Setup Lab: the bike drawn at its predicted sag, with the recommended setup alongside](.github/media/setup-lab.png)
 
