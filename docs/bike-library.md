@@ -74,10 +74,10 @@ one — that's the whole point of the label.
    it: wheelbase is what scales rider bias, so a guessed size is a wrong bike.
 2. Add an entry to the YAML. Slug is `brand-model-size-setting`, unique.
    `source` must be a URL, so the next person can check the numbers.
-3. Run the validator:
+3. Run the library tests (range checks, then a solve for every entry):
 
    ```
-   ./.venv/Scripts/python.exe tools/check_bike_library.py
+   ./.venv/Scripts/python.exe -m pytest tests/test_bike_library_ranges.py tests/test_bike_library.py -q
    ```
 
 4. Open a pull request. There's deliberately no API for writing to the

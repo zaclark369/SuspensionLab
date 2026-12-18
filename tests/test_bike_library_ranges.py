@@ -1,16 +1,10 @@
-#!/usr/bin/env python3
 """Sanity-check the shipped bike library.
 
 The library is typed in by hand from geometry charts, so the realistic failure
 is a transposed digit, not a bad schema — a 56mm stroke entered as 65 gives a
 plausible-looking config that solves to the wrong pressure. The range checks
 below are wide enough to pass any real bike and narrow enough to catch that.
-
-Run:  python tools/check_bike_library.py
 """
-from __future__ import annotations
-
-import sys
 from pathlib import Path
 
 import yaml
@@ -85,31 +79,17 @@ def check(entries: list[dict]) -> list[str]:
     return problems
 
 
-def demo() -> None:
-    """Self-check: the guards actually fire on a broken entry."""
-    good = yaml.safe_load(LIBRARY.read_text(encoding="utf-8"))
-    assert check(good) == [], check(good)
-
-    bad_p = check([dict(good[0], slug="broken", shock_stroke_mm=45)])  # avg 3.78
-    assert any("average leverage" in p for p in bad_p), bad_p
-    bad = [dict(good[0]), dict(good[0])]
-    assert any("duplicate slug" in p for p in check(bad))
-    bad = [{k: v for k, v in good[0].items() if k != "source"}]
-    assert any("missing source" in p for p in check(bad))
-    print("self-check ok")
+ENTRIES = yaml.safe_load(LIBRARY.read_text(encoding="utf-8"))
 
 
-def main() -> int:
-    if "--demo" in sys.argv:
-        demo()
-        return 0
-    entries = yaml.safe_load(LIBRARY.read_text(encoding="utf-8")) or []
-    problems = check(entries)
-    for p in problems:
-        print(p)
-    print(f"{len(entries)} bikes, {len(problems)} problems")
-    return 1 if problems else 0
+def test_library_passes():
+    assert check(ENTRIES) == []
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+def test_guards_fire_on_broken_entries():
+    good = ENTRIES[0]
+    bad = check([dict(good, slug="broken", shock_stroke_mm=45)])  # avg 3.78
+    assert any("average leverage" in p for p in bad), bad
+    assert any("duplicate slug" in p for p in check([dict(good), dict(good)]))
+    no_src = {k: v for k, v in good.items() if k != "source"}
+    assert any("missing source" in p for p in check([no_src]))
