@@ -29,10 +29,6 @@ class DamperSuggestion:
     shock_hsr: float
     shock_lsr: float
 
-    def to_clicks(self, ranges: dict) -> dict:
-        return {k: round(getattr(self, k) * ranges.get(k, 16))
-                for k in vars(self)}
-
 
 def _spacer_target(spring: AirSpring, chamber_fraction: float,
                    up: bool) -> tuple[float, int | None]:
