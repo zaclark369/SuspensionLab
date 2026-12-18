@@ -557,14 +557,8 @@ def api_delete_run(run_id: str):
     return {"deleted": run_id}
 
 
-class RiderSave(BaseModel):
+class RiderSave(RiderIn):
     name: Annotated[str, Field(min_length=1, max_length=200)]
-    mass_kg: RiderKg
-    height_mm: Annotated[float, Field(gt=1000, lt=2300)] = 1780
-    cog_height_mm: Annotated[float, Field(gt=300, lt=2000)] = 1000
-    neutral_bias: Bias = 0.42
-    forward_bias: Bias | None = None
-    back_bias: Bias | None = None
     bias_mean: Bias | None = None
     bias_std: NonNeg | None = None
     bias_source: str | None = None

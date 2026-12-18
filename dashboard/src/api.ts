@@ -1,6 +1,19 @@
 // Client for the FastAPI backend (POST /api/recommend). Request/response
 // shapes mirror suspensionlab/api.py.
 
+/** fetch + error check + JSON. A FormData body is sent as-is; anything else
+ *  as JSON. */
+async function call<T>(url: string, method = "GET", body?: unknown): Promise<T> {
+  const json = body !== undefined && !(body instanceof FormData);
+  const res = await fetch(url, {
+    method,
+    headers: json ? { "Content-Type": "application/json" } : undefined,
+    body: json ? JSON.stringify(body) : (body as FormData | undefined),
+  });
+  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
+  return res.json();
+}
+
 export interface LeverageIn {
   points?: [number, number][] | null;
   avg?: number | null;
@@ -160,19 +173,11 @@ export interface SpringPreset {
 export async function getSpringPresets(): Promise<{
   fork: SpringPreset[]; shock: SpringPreset[];
 }> {
-  const res = await fetch("/api/spring-presets");
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/spring-presets");
 }
 
 export async function recommend(req: SetupRequest): Promise<Recommendation> {
-  const res = await fetch("/api/recommend", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(req),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/recommend", "POST", req);
 }
 
 export interface JobResult {
@@ -197,15 +202,11 @@ export interface Job {
 export async function analyzeVideo(
   form: FormData,
 ): Promise<{ job_id: string; status: string }> {
-  const res = await fetch("/api/analyze-video", { method: "POST", body: form });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/analyze-video", "POST", form);
 }
 
 export async function getJob(id: string): Promise<Job> {
-  const res = await fetch(`/api/jobs/${id}`);
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call(`/api/jobs/${id}`);
 }
 
 export interface RunRow {
@@ -274,36 +275,20 @@ export interface RunPayload {
 }
 
 export async function createRun(payload: RunPayload): Promise<{ id: string }> {
-  const res = await fetch("/api/runs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/runs", "POST", payload);
 }
 
 export async function listRuns(): Promise<RunRow[]> {
-  const res = await fetch("/api/runs");
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/runs");
 }
 
 export async function getRun(id: string): Promise<RunDetail> {
-  const res = await fetch(`/api/runs/${id}`);
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call(`/api/runs/${id}`);
 }
 
 export async function setRunActual(id: string, actual: RunActual):
     Promise<RunDetail> {
-  const res = await fetch(`/api/runs/${id}/actual`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(actual),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call(`/api/runs/${id}/actual`, "PUT", actual);
 }
 
 /** Attach lap markers from a head unit's TCX export. GPX has no lap element,
@@ -325,8 +310,7 @@ export async function uploadActivity(id: string, file: File):
 }
 
 export async function deleteRun(id: string): Promise<void> {
-  const res = await fetch(`/api/runs/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
+  await call(`/api/runs/${id}`, "DELETE");
 }
 
 export interface ScalesResult {
@@ -341,13 +325,7 @@ export interface ScalesResult {
 export async function measureScales(
   body: { bike: BikeIn; front_kg: number; rear_kg: number },
 ): Promise<ScalesResult> {
-  const res = await fetch("/api/scales", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/scales", "POST", body);
 }
 
 export interface RiderProfile {
@@ -366,31 +344,17 @@ export interface RiderProfile {
 }
 
 export async function saveRider(r: RiderIn): Promise<{ id: string }> {
-  const res = await fetch("/api/riders", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(r),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/riders", "POST", r);
 }
 
 export async function listRiders(): Promise<RiderProfile[]> {
-  const res = await fetch("/api/riders");
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/riders");
 }
 
 export async function setRiderBias(
   id: string, bias_mean: number, bias_std: number,
 ): Promise<RiderProfile> {
-  const res = await fetch(`/api/riders/${id}/bias`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ bias_mean, bias_std }),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call(`/api/riders/${id}/bias`, "PUT", { bias_mean, bias_std });
 }
 
 /** Patch rider stats — including neutral_bias, the static baseline. */
@@ -399,29 +363,18 @@ export async function updateRider(
     "name" | "mass_kg" | "height_mm" | "cog_height_mm" | "neutral_bias"
     | "forward_bias" | "back_bias">>,
 ): Promise<RiderProfile> {
-  const res = await fetch(`/api/riders/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(patch),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call(`/api/riders/${id}`, "PATCH", patch);
 }
 
 export async function deleteRider(id: string): Promise<void> {
-  const res = await fetch(`/api/riders/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
+  await call(`/api/riders/${id}`, "DELETE");
 }
 
 /** Phase 3 transfer: apply a rider's profile to a saved bike. */
 export async function transferToBike(
   riderId: string, bikeId: string,
 ): Promise<{ config: SetupRequest; recommendation: Recommendation; transferred_bias: number | null }> {
-  const res = await fetch(`/api/riders/${riderId}/apply/${bikeId}`, {
-    method: "POST",
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call(`/api/riders/${riderId}/apply/${bikeId}`, "POST");
 }
 
 export interface CalibrationResult {
@@ -436,13 +389,7 @@ export interface CalibrationResult {
 export async function calibrate(
   req: SetupRequest & { fork_psi?: number | null; shock_psi?: number | null },
 ): Promise<{ fork?: CalibrationResult; shock?: CalibrationResult }> {
-  const res = await fetch("/api/calibrate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(req),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/calibrate", "POST", req);
 }
 
 export interface BikeRow {
@@ -460,30 +407,19 @@ export interface BikeDetail extends BikeRow {
 }
 
 export async function saveBike(name: string, config: SetupRequest): Promise<{ id: string }> {
-  const res = await fetch("/api/bikes", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, config }),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/bikes", "POST", { name, config });
 }
 
 export async function listBikes(): Promise<BikeRow[]> {
-  const res = await fetch("/api/bikes");
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/bikes");
 }
 
 export async function getBike(id: string): Promise<BikeDetail> {
-  const res = await fetch(`/api/bikes/${id}`);
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call(`/api/bikes/${id}`);
 }
 
 export async function deleteBike(id: string): Promise<void> {
-  const res = await fetch(`/api/bikes/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
+  await call(`/api/bikes/${id}`, "DELETE");
 }
 
 /**
@@ -515,7 +451,5 @@ export interface BikeLibraryEntry {
 }
 
 export async function listBikeLibrary(): Promise<BikeLibraryEntry[]> {
-  const res = await fetch("/api/bike-library");
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
+  return call("/api/bike-library");
 }
