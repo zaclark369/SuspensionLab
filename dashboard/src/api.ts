@@ -86,6 +86,16 @@ export interface SetupRequest {
   sag_window_pct?: number;
   /** Garage vs trail; adds `garage` pressures to the response. */
   conditions?: Conditions | null;
+  /** Rebound the rider already likes on this bike; saved with the bike. */
+  rebound_ref?: ReboundRef | null;
+}
+
+/** Clicks from closed, plus the rider weight (null = current) and temp it was set at. */
+export interface ReboundRef {
+  fork_clicks: number | null;
+  shock_clicks: number | null;
+  rider_kg: number | null;
+  temp_c: number;
 }
 
 /** Clicks counted on your own damper, fully closed -> open. null = no adjuster. */

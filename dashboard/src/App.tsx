@@ -10,7 +10,7 @@ import { RunAnalysis } from "./components/RunAnalysis";
 import { RunLog, SaveRunCard } from "./components/runlog";
 import { Garage, SaveBikeCard } from "./components/garage";
 import { CalibrateCard } from "./components/CalibrateCard";
-import { DamperFields } from "./components/DamperFields";
+import { DamperFields, ReboundRefFields } from "./components/DamperFields";
 import { SpringFields } from "./components/SpringFields";
 import { Trackside } from "./components/Trackside";
 import { ScalesCard } from "./components/ScalesCard";
@@ -290,6 +290,8 @@ export default function App() {
               onChange={(d) => set({ fork_damper: d })} />
             <DamperFields label="Shock damper" value={req.shock_damper}
               onChange={(d) => set({ shock_damper: d })} />
+            <ReboundRefFields value={req.rebound_ref} units={units}
+              onChange={(r) => set({ rebound_ref: r })} />
           </div>
 
           {/* Center: visuals (curve data comes from the API) */}

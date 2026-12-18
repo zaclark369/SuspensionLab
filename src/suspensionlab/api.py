@@ -15,11 +15,12 @@ from pydantic import BaseModel, Field, ValidationError
 from . import garage, jobs, riders, runs
 from .models.bike import Bike, LeverageCurve
 from .models.bike_library import load_library
-from .models.dampers import DamperSpec, suggestion_to_clicks
+from .models.dampers import DamperSpec, rebound_from_reference, suggestion_to_clicks
 from .models.rider import Rider
 from .models.springs import AirSpring, CoilSpring
 from .models.springs_presets import FORK_TOKENS, SHOCK_TOKENS
 from .physics.conditions import garage_psi
+from .physics.skew import wheel_loads
 from .recommend.engine import recommend
 from .recommend.feedback import offsets_from_runs
 
@@ -171,6 +172,16 @@ class ConditionsIn(BaseModel):
     trail_elev_m: ElevM = 0
 
 
+class ReboundRefIn(BaseModel):
+    """The rebound the rider already likes on this bike, clicks from closed,
+    and the rider weight and temperature it was set at. Rebound is per
+    damper, so this lives on the bike, not the rider."""
+    fork_clicks: Annotated[int, Field(ge=0, le=100)] | None = None
+    shock_clicks: Annotated[int, Field(ge=0, le=100)] | None = None
+    rider_kg: RiderKg | None = None      # None = the current rider weight
+    temp_c: TempC = 20
+
+
 def _damper_spec(value) -> DamperSpec | None:
     """Inline spec, or nothing."""
     if value is None:
@@ -205,6 +216,7 @@ class SetupRequest(BaseModel):
     # When set, the response also says what to pump in the garage so the
     # solved pressures hold on the trail.
     conditions: ConditionsIn | None = None
+    rebound_ref: ReboundRefIn | None = None
 
 
 def _curves(bike, shock, rec) -> dict:
@@ -263,6 +275,31 @@ def _tokens(spring, rec) -> dict | None:
         "max_tokens": spring.max_tokens,
         "cc": round(rec.volume_spacers_cc, 2),
     }
+
+
+def _apply_rebound_ref(req, bike, rider, bias, fd, sd, clicks) -> list[str]:
+    """Replace the heuristic rebound with the rider's reference, nudged for
+    load and cold. Writes into `clicks`; returns rationale lines."""
+    ref = req.rebound_ref
+    b = bias.mean if bias is not None else None
+    now = wheel_loads(bike, rider, 0.0, b)
+    then = wheel_loads(bike, replace(rider, mass_kg=ref.rider_kg or rider.mass_kg),
+                       0.0, b)
+    trail = req.conditions.trail_temp_c if req.conditions else None
+    out = []
+    for end, ref_clicks, spec, ratio in (
+            ("fork", ref.fork_clicks, fd, now.front_load_n / then.front_load_n),
+            ("shock", ref.shock_clicks, sd, now.rear_load_n / then.rear_load_n)):
+        if ref_clicks is None or spec.lsr is None:
+            continue
+        n, notes = rebound_from_reference(
+            ref_clicks, load_ratio=ratio, ref_temp_c=ref.temp_c,
+            trail_temp_c=trail, max_clicks=spec.lsr)
+        clicks[f"{end}_lsr"] = f"{n}/{spec.lsr} from closed  (from your reference)"
+        why = "; ".join(notes) if notes else "no change needed"
+        out.append(f"{end.capitalize()} rebound from your reference of "
+                   f"{ref_clicks}: {why}.")
+    return out
 
 
 @app.post("/api/recommend")
@@ -330,6 +367,10 @@ def api_recommend(req: SetupRequest):
         rationale.append("Pressures are trail targets; pump the garage values. "
                          "Air pressure rises as the shock heats on a long run "
                          "and comes back when it cools, so don't adjust it hot.")
+
+    if req.rebound_ref and damper_clicks is not None:
+        rationale += _apply_rebound_ref(req, bike, rider, bias, fd, sd,
+                                        damper_clicks)
 
     return {
         "garage": garage,
@@ -685,6 +726,10 @@ def api_transfer(rider_id: str, bike_id: str):
             detail=f"Saved bike {bike['name']!r} has out-of-range values; "
                    f"open it in Setup Lab and fix them. {e.errors()[:3]}") from e
     rec = api_recommend(req)
+    if req.rebound_ref is None:
+        rec["rationale"].append(
+            "Rebound doesn't transfer between dampers, so this bike gets the "
+            "generic starting point until you save a reference for it.")
     return {"config": config, "recommendation": rec,
             "transferred_bias": rider.get("bias_mean")}
 
