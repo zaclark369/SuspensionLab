@@ -1,45 +1,35 @@
 """Optional telemetry: map bias data onto track position.
 
-Camera-agnostic: accepts any GPS track as CSV (t, lat, lon, ele) or GPX.
-If footage is from a GoPro, `gopro_gpmf_to_csv` can pull embedded GPS via
-the `gpmf-parser`-style python package (optional dependency: gopro2gpx or
-gpmf). DJI/Insta360 users can export GPX from their apps.
+Camera-agnostic: takes any GPX track. DJI/Insta360/GoPro users can export
+GPX from their apps. A run is a dict of equal-length numpy arrays keyed by
+column name: `t`, `bias`, and `lat`/`lon`/`ele` when GPS was merged.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import xml.etree.ElementTree as ET
+from datetime import datetime
 
 import numpy as np
-import pandas as pd
 
 
-@dataclass
-class SyncedRun:
-    df: pd.DataFrame  # columns: t, bias, [lat, lon, ele, speed]
-
-    def sections(self, n: int = 4) -> pd.DataFrame:
-        """Split the run into n equal-time sections, mean bias each."""
-        d = self.df.copy()
-        d["section"] = pd.cut(d["t"], bins=n, labels=range(1, n + 1))
-        return d.groupby("section", observed=True)["bias"].agg(["mean", "std"])
+def _unix(iso: str) -> float:
+    # Python 3.10's fromisoformat rejects a trailing "Z".
+    return datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
 
 
-def load_gpx(path: str) -> pd.DataFrame:
-    import xml.etree.ElementTree as ET
+def load_gpx(path: str) -> dict[str, np.ndarray]:
     ns = {"g": "http://www.topografix.com/GPX/1/1"}
     root = ET.parse(path).getroot()
-    rows = []
+    t, lat, lon, ele = [], [], [], []
     for pt in root.iterfind(".//g:trkpt", ns):
-        ele = pt.find("g:ele", ns)
-        t = pt.find("g:time", ns)
-        rows.append({
-            "time": pd.to_datetime(t.text) if t is not None else None,
-            "lat": float(pt.get("lat")), "lon": float(pt.get("lon")),
-            "ele": float(ele.text) if ele is not None else np.nan,
-        })
-    df = pd.DataFrame(rows)
-    df["t"] = (df["time"] - df["time"].iloc[0]).dt.total_seconds()
-    return df
+        e, tm = pt.find("g:ele", ns), pt.find("g:time", ns)
+        t.append(_unix(tm.text) if tm is not None else np.nan)
+        lat.append(float(pt.get("lat")))
+        lon.append(float(pt.get("lon")))
+        ele.append(float(e.text) if e is not None else np.nan)
+    t = np.array(t)
+    return {"t": t - t[0], "lat": np.array(lat), "lon": np.array(lon),
+            "ele": np.array(ele)}
 
 
 def load_tcx(path: str) -> tuple[list[dict], float]:
@@ -54,7 +44,6 @@ def load_tcx(path: str) -> tuple[list[dict], float]:
     trackpoints only, so lap-button presses simply aren't in it. Trackpoints
     are deliberately not read here; nothing draws them yet.
     """
-    import xml.etree.ElementTree as ET
     ns = {"t": "http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"}
     root = ET.parse(path).getroot()
 
@@ -75,23 +64,33 @@ def load_tcx(path: str) -> tuple[list[dict], float]:
 
     # Prefer the activity's own Id (its start instant); fall back to lap 1.
     aid = root.find(".//t:Activity/t:Id", ns)
-    start_iso = aid.text if aid is not None else laps[0]["start_time"]
-    start = pd.to_datetime(start_iso).timestamp()
+    start = _unix(aid.text if aid is not None else laps[0]["start_time"])
     for lap in laps:
-        lap["offset_s"] = (pd.to_datetime(lap["start_time"]).timestamp() - start
+        lap["offset_s"] = (_unix(lap["start_time"]) - start
                            if lap["start_time"] else None)
     return laps, start
 
 
 def sync(bias_ts: np.ndarray, bias: np.ndarray,
-         gps: pd.DataFrame | None = None,
-         video_offset_s: float = 0.0) -> SyncedRun:
+         gps: dict[str, np.ndarray] | None = None) -> dict[str, np.ndarray]:
     """Merge bias series with optional GPS on the video clock."""
-    df = pd.DataFrame({"t": bias_ts, "bias": bias})
-    if gps is not None:
-        g = gps.copy()
-        g["t"] = g["t"] + video_offset_s
-        for col in ("lat", "lon", "ele"):
-            if col in g:
-                df[col] = np.interp(df["t"], g["t"], g[col])
-    return SyncedRun(df)
+    run = {"t": np.asarray(bias_ts, float), "bias": np.asarray(bias, float)}
+    for col in ("lat", "lon", "ele"):
+        if gps is not None and col in gps:
+            run[col] = np.interp(run["t"], gps["t"], gps[col])
+    return run
+
+
+def sections(run: dict[str, np.ndarray], n: int = 4) -> list[dict]:
+    """Split the run into n equal-time sections, mean and std of bias each.
+    Empty sections are skipped."""
+    t, b = run["t"], run["bias"]
+    edges = np.linspace(t.min(), t.max(), n + 1)[1:-1]
+    which = np.searchsorted(edges, t, side="left")
+    out = []
+    for i in range(n):
+        s = b[which == i]
+        if len(s):
+            out.append({"section": i + 1, "mean": float(s.mean()),
+                        "std": float(s.std(ddof=1)) if len(s) > 1 else 0.0})
+    return out

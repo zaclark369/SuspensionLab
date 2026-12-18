@@ -273,10 +273,11 @@ def main():
         print(f"Bias: mean={bias.mean:.3f} std={bias.std:.3f} "
               f"p5={bias.percentile(5):.3f} p95={bias.percentile(95):.3f}")
         if args.gpx:
-            from .telemetry.sync import load_gpx, sync
+            from .telemetry.sync import load_gpx, sections, sync
             run = sync(bias.timestamps_s, bias.bias, load_gpx(args.gpx))
             print("\nBias by track section:")
-            print(run.sections(4))
+            for s in sections(run):
+                print(f"  {s['section']}: mean={s['mean']:.3f} std={s['std']:.3f}")
 
     rec = recommend(bike, rider, fork, shock, bias=bias, **targets)
     print_recommendation(rec, damper_cfg, shock)

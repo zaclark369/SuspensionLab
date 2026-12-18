@@ -1,6 +1,7 @@
 """TCX lap parsing — the lap button is the trailside marker, so this is the
 one place a Garmin export format change would silently break the workflow."""
-import pandas as pd
+from datetime import datetime, timezone
+
 import pytest
 
 from suspensionlab.telemetry.sync import load_tcx
@@ -43,7 +44,7 @@ def test_load_tcx_reads_laps(tmp_path):
     assert laps[1]["offset_s"] == 300.0
 
     # start anchors the offsets to a real instant (UTC, not local time).
-    assert start == pd.Timestamp("2026-08-05T17:00:00Z").timestamp()
+    assert start == datetime(2026, 8, 5, 17, tzinfo=timezone.utc).timestamp()
 
 
 def test_load_tcx_tolerates_missing_distance(tmp_path):
